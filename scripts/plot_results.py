@@ -162,8 +162,9 @@ def plot_fig2_pareto_frontiers(data: dict) -> None:
     ax.set_title("(a) Reverse-Debiasing Pareto Frontier (Lower-Left is Better)")
     ax.set_xlabel("FOSD Violation Probability ↓ (Logical Integrity)")
     ax.set_ylabel("|Disposition Effect DE| ↓ (Residual Bias)")
+    ax.set_ylim(0.0, 0.21)
     ax.grid(True)
-    ax.legend(fontsize=8.8, loc="upper right")
+    ax.legend(fontsize=8.5, loc="lower center")
 
     # (b) Human Fidelity vs Persona Diversity Trade-off (alpha >= 0)
     ax = axes[1]
@@ -205,10 +206,16 @@ def plot_fig3_somatic_drawdown(data: dict) -> None:
 
     # Top: Portfolio Wealth
     ax = axes[0]
-    ax.plot(t, [x["wealth"] for x in tr_st], color=C_GRAY, lw=2.0, linestyle="--", label=f"Static Base ($\\alpha=0$): Terminal ${som['static_alpha_0']['terminal_wealth']:,.0f}, MaxDD {som['static_alpha_0']['max_drawdown']*100:.1f}%")
-    ax.plot(t, [x["wealth"] for x in tr_dy], color=C_STEER, lw=2.2, label=f"Dynamic Somatic State ($\\alpha_t$): Terminal ${som['dynamic_somatic']['terminal_wealth']:,.0f}, MaxDD {som['dynamic_somatic']['max_drawdown']*100:.1f}%")
+    w_st = som["static_alpha_0"]["terminal_wealth"]
+    dd_st = som["static_alpha_0"]["max_drawdown"] * 100
+    w_dy = som["dynamic_somatic"]["terminal_wealth"]
+    dd_dy = som["dynamic_somatic"]["max_drawdown"] * 100
+    ax.plot(t, [x["wealth"] for x in tr_st], color=C_GRAY, lw=2.0, linestyle="--",
+            label=f"Static Base ($\\alpha=0$): Terminal USD {w_st:,.0f}, MaxDD {dd_st:.1f}%")
+    ax.plot(t, [x["wealth"] for x in tr_dy], color=C_STEER, lw=2.2,
+            label=f"Dynamic Somatic ($\\alpha_t$): Terminal USD {w_dy:,.0f}, MaxDD {dd_dy:.1f}%")
     ax.set_title("(a) 60-Period Compounding Wealth Trajectory on Qwen4-35B-A3B")
-    ax.set_ylabel("Portfolio Wealth ($)")
+    ax.set_ylabel("Portfolio Wealth (USD)")
     ax.grid(True)
     ax.legend(fontsize=9, loc="upper left")
 
