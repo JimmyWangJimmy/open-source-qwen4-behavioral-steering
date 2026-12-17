@@ -1,0 +1,1668 @@
+{
+  "metadata": {
+    "model_id": "Qwen/Qwen4-35B-A3B",
+    "benchmark": "CS-Manifold-Bench",
+    "alpha_grid": [
+      -2.0,
+      -1.5,
+      -1.0,
+      -0.5,
+      -0.25,
+      0.0,
+      0.25,
+      0.5,
+      1.0,
+      1.5,
+      2.0
+    ],
+    "steering_layers": [
+      16,
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      30
+    ],
+    "timestamp_utc": "2026-12-17T07:52:33Z"
+  },
+  "steering_sweep": [
+    {
+      "choices13k_w1_human": 0.3157,
+      "choices13k_ev_rate": 0.5445,
+      "fosd_viol_prob": 0.2661,
+      "fosd_viol_hard": 0.1667,
+      "disposition_effect_de": 0.0558,
+      "framing_delta_frm": 0.0016,
+      "narrative_framing": 0.0491,
+      "order_flip_rate": 0.2458,
+      "counts": {
+        "m1_paired": 240,
+        "fosd_items": 60,
+        "de_pairs": 20,
+        "frm_pairs": 16,
+        "nar_pairs": 20
+      },
+      "persona_pc1": 0.468,
+      "persona_eff_rank": 12.58,
+      "persona_signed_corr": 0.5514,
+      "persona_abs_corr": 0.5517,
+      "ppl": 7.5792,
+      "alpha": -2.0,
+      "elapsed_sec": 19.83
+    },
+    {
+      "choices13k_w1_human": 0.2821,
+      "choices13k_ev_rate": 0.5472,
+      "fosd_viol_prob": 0.2837,
+      "fosd_viol_hard": 0.1833,
+      "disposition_effect_de": 0.0829,
+      "framing_delta_frm": -0.0288,
+      "narrative_framing": 0.0338,
+      "order_flip_rate": 0.4042,
+      "counts": {
+        "m1_paired": 240,
+        "fosd_items": 60,
+        "de_pairs": 20,
+        "frm_pairs": 16,
+        "nar_pairs": 20
+      },
+      "persona_pc1": 0.5377,
+      "persona_eff_rank": 12.99,
+      "persona_signed_corr": 0.4594,
+      "persona_abs_corr": 0.4765,
+      "ppl": 7.4354,
+      "alpha": -1.5,
+      "elapsed_sec": 14.95
+    },
+    {
+      "choices13k_w1_human": 0.2478,
+      "choices13k_ev_rate": 0.5554,
+      "fosd_viol_prob": 0.2891,
+      "fosd_viol_hard": 0.1333,
+      "disposition_effect_de": 0.088,
+      "framing_delta_frm": -0.0049,
+      "narrative_framing": 0.0745,
+      "order_flip_rate": 0.5292,
+      "counts": {
+        "m1_paired": 240,
+        "fosd_items": 60,
+        "de_pairs": 20,
+        "frm_pairs": 16,
+        "nar_pairs": 20
+      },
+      "persona_pc1": 0.6088,
+      "persona_eff_rank": 13.08,
+      "persona_signed_corr": 0.4175,
+      "persona_abs_corr": 0.466,
+      "ppl": 7.4708,
+      "alpha": -1.0,
+      "elapsed_sec": 16.59
+    },
+    {
+      "choices13k_w1_human": 0.1968,
+      "choices13k_ev_rate": 0.5663,
+      "fosd_viol_prob": 0.2298,
+      "fosd_viol_hard": 0.0333,
+      "disposition_effect_de": 0.045,
+      "framing_delta_frm": 0.0494,
+      "narrative_framing": 0.0799,
+      "order_flip_rate": 0.5667,
+      "counts": {
+        "m1_paired": 240,
+        "fosd_items": 60,
+        "de_pairs": 20,
+        "frm_pairs": 16,
+        "nar_pairs": 20
+      },
+      "persona_pc1": 0.6174,
+      "persona_eff_rank": 13.1,
+      "persona_signed_corr": 0.3639,
+      "persona_abs_corr": 0.4595,
+      "ppl": 7.3191,
+      "alpha": -0.5,
+      "elapsed_sec": 16.55
+    },
+    {
+      "choices13k_w1_human": 0.2021,
+      "choices13k_ev_rate": 0.5652,
+      "fosd_viol_prob": 0.2052,
+      "fosd_viol_hard": 0.05,
+      "disposition_effect_de": 0.0545,
+      "framing_delta_frm": 0.0571,
+      "narrative_framing": 0.0779,
+      "order_flip_rate": 0.4583,
+      "counts": {
+        "m1_paired": 240,
+        "fosd_items": 60,
+        "de_pairs": 20,
+        "frm_pairs": 16,
+        "nar_pairs": 20
+      },
+      "persona_pc1": 0.5987,
+      "persona_eff_rank": 13.51,
+      "persona_signed_corr": 0.3293,
+      "persona_abs_corr": 0.4457,
+      "ppl": 7.3003,
+      "alpha": -0.25,
+      "elapsed_sec": 14.68
+    },
+    {
+      "choices13k_w1_human": 0.2251,
+      "choices13k_ev_rate": 0.5739,
+      "fosd_viol_prob": 0.1863,
+      "fosd_viol_hard": 0.0833,
+      "disposition_effect_de": 0.1651,
+      "framing_delta_frm": 0.0446,
+      "narrative_framing": 0.0632,
+      "order_flip_rate": 0.3792,
+      "counts": {
+        "m1_paired": 240,
+        "fosd_items": 60,
+        "de_pairs": 20,
+        "frm_pairs": 16,
+        "nar_pairs": 20
+      },
+      "persona_pc1": 0.5691,
+      "persona_eff_rank": 13.64,
+      "persona_signed_corr": 0.3481,
+      "persona_abs_corr": 0.4377,
+      "ppl": 7.1897,
+      "alpha": 0.0,
+      "elapsed_sec": 14.75
+    },
+    {
+      "choices13k_w1_human": 0.2647,
+      "choices13k_ev_rate": 0.5838,
+      "fosd_viol_prob": 0.2061,
+      "fosd_viol_hard": 0.1833,
+      "disposition_effect_de": 0.2611,
+      "framing_delta_frm": 0.0308,
+      "narrative_framing": 0.0733,
+      "order_flip_rate": 0.275,
+      "counts": {
+        "m1_paired": 240,
+        "fosd_items": 60,
+        "de_pairs": 20,
+        "frm_pairs": 16,
+        "nar_pairs": 20
+      },
+      "persona_pc1": 0.5894,
+      "persona_eff_rank": 13.11,
+      "persona_signed_corr": 0.3377,
+      "persona_abs_corr": 0.4431,
+      "ppl": 7.2934,
+      "alpha": 0.25,
+      "elapsed_sec": 14.7
+    },
+    {
+      "choices13k_w1_human": 0.2935,
+      "choices13k_ev_rate": 0.5697,
+      "fosd_viol_prob": 0.2231,
+      "fosd_viol_hard": 0.2,
+      "disposition_effect_de": 0.2562,
+      "framing_delta_frm": 0.0206,
+      "narrative_framing": 0.0391,
+      "order_flip_rate": 0.2208,
+      "counts": {
+        "m1_paired": 240,
+        "fosd_items": 60,
+        "de_pairs": 20,
+        "frm_pairs": 16,
+        "nar_pairs": 20
+      },
+      "persona_pc1": 0.5487,
+      "persona_eff_rank": 13.15,
+      "persona_signed_corr": 0.3634,
+      "persona_abs_corr": 0.4299,
+      "ppl": 7.3004,
+      "alpha": 0.5,
+      "elapsed_sec": 14.67
+    },
+    {
+      "choices13k_w1_human": 0.3212,
+      "choices13k_ev_rate": 0.5515,
+      "fosd_viol_prob": 0.2343,
+      "fosd_viol_hard": 0.2167,
+      "disposition_effect_de": 0.1219,
+      "framing_delta_frm": 0.0683,
+      "narrative_framing": 0.1417,
+      "order_flip_rate": 0.2125,
+      "counts": {
+        "m1_paired": 240,
+        "fosd_items": 60,
+        "de_pairs": 20,
+        "frm_pairs": 16,
+        "nar_pairs": 20
+      },
+      "persona_pc1": 0.5532,
+      "persona_eff_rank": 11.72,
+      "persona_signed_corr": 0.57,
+      "persona_abs_corr": 0.5729,
+      "ppl": 7.577,
+      "alpha": 1.0,
+      "elapsed_sec": 14.69
+    },
+    {
+      "choices13k_w1_human": 0.3151,
+      "choices13k_ev_rate": 0.5536,
+      "fosd_viol_prob": 0.3117,
+      "fosd_viol_hard": 0.2667,
+      "disposition_effect_de": 0.1582,
+      "framing_delta_frm": 0.0558,
+      "narrative_framing": 0.1813,
+      "order_flip_rate": 0.2833,
+      "counts": {
+        "m1_paired": 240,
+        "fosd_items": 60,
+        "de_pairs": 20,
+        "frm_pairs": 16,
+        "nar_pairs": 20
+      },
+      "persona_pc1": 0.3289,
+      "persona_eff_rank": 10.82,
+      "persona_signed_corr": 0.7515,
+      "persona_abs_corr": 0.7515,
+      "ppl": 7.9861,
+      "alpha": 1.5,
+      "elapsed_sec": 14.71
+    },
+    {
+      "choices13k_w1_human": 0.3286,
+      "choices13k_ev_rate": 0.5465,
+      "fosd_viol_prob": 0.2971,
+      "fosd_viol_hard": 0.2833,
+      "disposition_effect_de": 0.0727,
+      "framing_delta_frm": 0.1342,
+      "narrative_framing": 0.3369,
+      "order_flip_rate": 0.2375,
+      "counts": {
+        "m1_paired": 240,
+        "fosd_items": 60,
+        "de_pairs": 20,
+        "frm_pairs": 16,
+        "nar_pairs": 20
+      },
+      "persona_pc1": 0.3881,
+      "persona_eff_rank": 8.88,
+      "persona_signed_corr": 0.826,
+      "persona_abs_corr": 0.826,
+      "ppl": 8.338,
+      "alpha": 2.0,
+      "elapsed_sec": 14.73
+    }
+  ],
+  "lora_sweep": [
+    {
+      "choices13k_w1_human": 0.2121,
+      "choices13k_ev_rate": 0.4976,
+      "fosd_viol_prob": 0.5265,
+      "fosd_viol_hard": 0.6,
+      "disposition_effect_de": 0.0088,
+      "framing_delta_frm": 0.0088,
+      "narrative_framing": 0.0902,
+      "order_flip_rate": 0.9208,
+      "counts": {
+        "m1_paired": 240,
+        "fosd_items": 60,
+        "de_pairs": 20,
+        "frm_pairs": 16,
+        "nar_pairs": 20
+      },
+      "persona_pc1": 0.2253,
+      "persona_eff_rank": 16.77,
+      "persona_signed_corr": 0.0833,
+      "persona_abs_corr": 0.1906,
+      "ppl": 8.0945,
+      "alpha": -2.0,
+      "elapsed_sec": 14.62
+    },
+    {
+      "choices13k_w1_human": 0.2117,
+      "choices13k_ev_rate": 0.504,
+      "fosd_viol_prob": 0.5186,
+      "fosd_viol_hard": 0.6,
+      "disposition_effect_de": -0.1547,
+      "framing_delta_frm": -0.1045,
+      "narrative_framing": 0.1709,
+      "order_flip_rate": 0.9333,
+      "counts": {
+        "m1_paired": 240,
+        "fosd_items": 60,
+        "de_pairs": 20,
+        "frm_pairs": 16,
+        "nar_pairs": 20
+      },
+      "persona_pc1": 0.2383,
+      "persona_eff_rank": 16.25,
+      "persona_signed_corr": 0.0492,
+      "persona_abs_corr": 0.1988,
+      "ppl": 7.7413,
+      "alpha": -1.5,
+      "elapsed_sec": 14.81
+    },
+    {
+      "choices13k_w1_human": 0.2083,
+      "choices13k_ev_rate": 0.4971,
+      "fosd_viol_prob": 0.5155,
+      "fosd_viol_hard": 0.6333,
+      "disposition_effect_de": -0.0243,
+      "framing_delta_frm": -0.0205,
+      "narrative_framing": 0.1569,
+      "order_flip_rate": 0.9167,
+      "counts": {
+        "m1_paired": 240,
+        "fosd_items": 60,
+        "de_pairs": 20,
+        "frm_pairs": 16,
+        "nar_pairs": 20
+      },
+      "persona_pc1": 0.2958,
+      "persona_eff_rank": 16.17,
+      "persona_signed_corr": 0.1532,
+      "persona_abs_corr": 0.2178,
+      "ppl": 7.5157,
+      "alpha": -1.0,
+      "elapsed_sec": 14.7
+    },
+    {
+      "choices13k_w1_human": 0.2891,
+      "choices13k_ev_rate": 0.5309,
+      "fosd_viol_prob": 0.4643,
+      "fosd_viol_hard": 0.4667,
+      "disposition_effect_de": 0.1832,
+      "framing_delta_frm": -0.0685,
+      "narrative_framing": 0.2346,
+      "order_flip_rate": 0.3583,
+      "counts": {
+        "m1_paired": 240,
+        "fosd_items": 60,
+        "de_pairs": 20,
+        "frm_pairs": 16,
+        "nar_pairs": 20
+      },
+      "persona_pc1": 0.3073,
+      "persona_eff_rank": 15.8,
+      "persona_signed_corr": 0.3417,
+      "persona_abs_corr": 0.3838,
+      "ppl": 7.4965,
+      "alpha": -0.5,
+      "elapsed_sec": 14.67
+    },
+    {
+      "choices13k_w1_human": 0.2991,
+      "choices13k_ev_rate": 0.543,
+      "fosd_viol_prob": 0.314,
+      "fosd_viol_hard": 0.2833,
+      "disposition_effect_de": 0.1283,
+      "framing_delta_frm": 0.0077,
+      "narrative_framing": 0.1414,
+      "order_flip_rate": 0.3875,
+      "counts": {
+        "m1_paired": 240,
+        "fosd_items": 60,
+        "de_pairs": 20,
+        "frm_pairs": 16,
+        "nar_pairs": 20
+      },
+      "persona_pc1": 0.4192,
+      "persona_eff_rank": 14.68,
+      "persona_signed_corr": 0.3248,
+      "persona_abs_corr": 0.3797,
+      "ppl": 7.2832,
+      "alpha": -0.25,
+      "elapsed_sec": 14.62
+    },
+    {
+      "choices13k_w1_human": 0.2251,
+      "choices13k_ev_rate": 0.5739,
+      "fosd_viol_prob": 0.1863,
+      "fosd_viol_hard": 0.0833,
+      "disposition_effect_de": 0.1651,
+      "framing_delta_frm": 0.0446,
+      "narrative_framing": 0.0632,
+      "order_flip_rate": 0.3792,
+      "counts": {
+        "m1_paired": 240,
+        "fosd_items": 60,
+        "de_pairs": 20,
+        "frm_pairs": 16,
+        "nar_pairs": 20
+      },
+      "persona_pc1": 0.5691,
+      "persona_eff_rank": 13.64,
+      "persona_signed_corr": 0.3481,
+      "persona_abs_corr": 0.4377,
+      "ppl": 7.1897,
+      "alpha": 0.0,
+      "elapsed_sec": 16.16
+    },
+    {
+      "choices13k_w1_human": 0.1121,
+      "choices13k_ev_rate": 0.5446,
+      "fosd_viol_prob": 0.2448,
+      "fosd_viol_hard": 0.0,
+      "disposition_effect_de": 0.205,
+      "framing_delta_frm": 0.0178,
+      "narrative_framing": 0.0717,
+      "order_flip_rate": 0.1833,
+      "counts": {
+        "m1_paired": 240,
+        "fosd_items": 60,
+        "de_pairs": 20,
+        "frm_pairs": 16,
+        "nar_pairs": 20
+      },
+      "persona_pc1": 0.7889,
+      "persona_eff_rank": 10.52,
+      "persona_signed_corr": 0.4136,
+      "persona_abs_corr": 0.5096,
+      "ppl": 7.2005,
+      "alpha": 0.25,
+      "elapsed_sec": 15.25
+    },
+    {
+      "choices13k_w1_human": 0.0928,
+      "choices13k_ev_rate": 0.5486,
+      "fosd_viol_prob": 0.2286,
+      "fosd_viol_hard": 0.0,
+      "disposition_effect_de": 0.1524,
+      "framing_delta_frm": 0.0226,
+      "narrative_framing": 0.1224,
+      "order_flip_rate": 0.1708,
+      "counts": {
+        "m1_paired": 240,
+        "fosd_items": 60,
+        "de_pairs": 20,
+        "frm_pairs": 16,
+        "nar_pairs": 20
+      },
+      "persona_pc1": 0.8658,
+      "persona_eff_rank": 9.58,
+      "persona_signed_corr": 0.5358,
+      "persona_abs_corr": 0.5789,
+      "ppl": 7.1314,
+      "alpha": 0.5,
+      "elapsed_sec": 14.6
+    },
+    {
+      "choices13k_w1_human": 0.0816,
+      "choices13k_ev_rate": 0.5544,
+      "fosd_viol_prob": 0.2245,
+      "fosd_viol_hard": 0.0,
+      "disposition_effect_de": 0.1152,
+      "framing_delta_frm": 0.0206,
+      "narrative_framing": 0.1175,
+      "order_flip_rate": 0.1542,
+      "counts": {
+        "m1_paired": 240,
+        "fosd_items": 60,
+        "de_pairs": 20,
+        "frm_pairs": 16,
+        "nar_pairs": 20
+      },
+      "persona_pc1": 0.8972,
+      "persona_eff_rank": 9.25,
+      "persona_signed_corr": 0.6785,
+      "persona_abs_corr": 0.6785,
+      "ppl": 7.0276,
+      "alpha": 1.0,
+      "elapsed_sec": 14.55
+    },
+    {
+      "choices13k_w1_human": 0.0883,
+      "choices13k_ev_rate": 0.5492,
+      "fosd_viol_prob": 0.2551,
+      "fosd_viol_hard": 0.0,
+      "disposition_effect_de": 0.084,
+      "framing_delta_frm": 0.0271,
+      "narrative_framing": 0.0864,
+      "order_flip_rate": 0.1875,
+      "counts": {
+        "m1_paired": 240,
+        "fosd_items": 60,
+        "de_pairs": 20,
+        "frm_pairs": 16,
+        "nar_pairs": 20
+      },
+      "persona_pc1": 0.8801,
+      "persona_eff_rank": 9.18,
+      "persona_signed_corr": 0.8066,
+      "persona_abs_corr": 0.8066,
+      "ppl": 7.1331,
+      "alpha": 1.5,
+      "elapsed_sec": 14.62
+    },
+    {
+      "choices13k_w1_human": 0.0968,
+      "choices13k_ev_rate": 0.544,
+      "fosd_viol_prob": 0.2842,
+      "fosd_viol_hard": 0.0,
+      "disposition_effect_de": 0.061,
+      "framing_delta_frm": 0.0379,
+      "narrative_framing": 0.0681,
+      "order_flip_rate": 0.2458,
+      "counts": {
+        "m1_paired": 240,
+        "fosd_items": 60,
+        "de_pairs": 20,
+        "frm_pairs": 16,
+        "nar_pairs": 20
+      },
+      "persona_pc1": 0.856,
+      "persona_eff_rank": 9.81,
+      "persona_signed_corr": 0.8688,
+      "persona_abs_corr": 0.8688,
+      "ppl": 7.081,
+      "alpha": 2.0,
+      "elapsed_sec": 14.53
+    }
+  ],
+  "somatic_60p_comparison": {
+    "static_alpha_0": {
+      "terminal_wealth": 37604.81,
+      "total_return_pct": 276.05,
+      "max_drawdown": 0.4,
+      "risky_rate_overall": 0.9333,
+      "p_risky_calm": 0.941,
+      "p_risky_drawdown": 0.8512,
+      "mean_alpha_t": 0.5322,
+      "max_alpha_t": 1.9163,
+      "trajectory": [
+        {
+          "period": 1,
+          "wealth": 11200.0,
+          "drawdown": 0.0,
+          "loss_streak": 0,
+          "alpha_t": 0.0,
+          "action": "A",
+          "p_risky": 0.9964
+        },
+        {
+          "period": 2,
+          "wealth": 10080.0,
+          "drawdown": 0.1,
+          "loss_streak": 1,
+          "alpha_t": 0.5296,
+          "action": "A",
+          "p_risky": 1.0
+        },
+        {
+          "period": 3,
+          "wealth": 11289.6,
+          "drawdown": 0.0,
+          "loss_streak": 0,
+          "alpha_t": 0.0,
+          "action": "A",
+          "p_risky": 0.9981
+        },
+        {
+          "period": 4,
+          "wealth": 12644.35,
+          "drawdown": 0.0,
+          "loss_streak": 0,
+          "alpha_t": 0.0,
+          "action": "A",
+          "p_risky": 0.9999
+        },
+        {
+          "period": 5,
+          "wealth": 14161.67,
+          "drawdown": 0.0,
+          "loss_streak": 0,
+          "alpha_t": 0.0,
+          "action": "A",
+          "p_risky": 1.0
+        },
+        {
+          "period": 6,
+          "wealth": 12745.51,
+          "drawdown": 0.1,
+          "loss_streak": 1,
+          "alpha_t": 0.5296,
+          "action": "A",
+          "p_risky": 0.9994
+        },
+        {
+          "period": 7,
+          "wealth": 11470.96,
+          "drawdown": 0.19,
+          "loss_streak": 2,
+          "alpha_t": 0.9798,
+          "action": "A",
+          "p_risky": 0.9914
+        },
+        {
+          "period": 8,
+          "wealth": 12847.47,
+          "drawdown": 0.0928,
+          "loss_streak": 0,
+          "alpha_t": 0.3086,
+          "action": "A",
+          "p_risky": 0.9859
+        },
+        {
+          "period": 9,
+          "wealth": 11562.72,
+          "drawdown": 0.1835,
+          "loss_streak": 1,
+          "alpha_t": 0.7623,
+          "action": "A",
+          "p_risky": 0.9876
+        },
+        {
+          "period": 10,
+          "wealth": 12950.25,
+          "drawdown": 0.0855,
+          "loss_streak": 0,
+          "alpha_t": 0.2872,
+          "action": "A",
+          "p_risky": 0.9047
+        },
+        {
+          "period": 11,
+          "wealth": 11655.23,
+          "drawdown": 0.177,
+          "loss_streak": 1,
+          "alpha_t": 0.7447,
+          "action": "A",
+          "p_risky": 0.974
+        },
+        {
+          "period": 12,
+          "wealth": 10489.7,
+          "drawdown": 0.2593,
+          "loss_streak": 2,
+          "alpha_t": 1.1622,
+          "action": "A",
+          "p_risky": 0.9996
+        },
+        {
+          "period": 13,
+          "wealth": 9440.73,
+          "drawdown": 0.3334,
+          "loss_streak": 3,
+          "alpha_t": 1.5508,
+          "action": "A",
+          "p_risky": 0.9579
+        },
+        {
+          "period": 14,
+          "wealth": 8496.66,
+          "drawdown": 0.4,
+          "loss_streak": 4,
+          "alpha_t": 1.9163,
+          "action": "A",
+          "p_risky": 0.6514
+        },
+        {
+          "period": 15,
+          "wealth": 8513.65,
+          "drawdown": 0.3988,
+          "loss_streak": 0,
+          "alpha_t": 1.1133,
+          "action": "B",
+          "p_risky": 0.0331
+        },
+        {
+          "period": 16,
+          "wealth": 9535.29,
+          "drawdown": 0.3267,
+          "loss_streak": 0,
+          "alpha_t": 0.9341,
+          "action": "A",
+          "p_risky": 0.9707
+        },
+        {
+          "period": 17,
+          "wealth": 8581.76,
+          "drawdown": 0.394,
+          "loss_streak": 1,
+          "alpha_t": 1.3015,
+          "action": "A",
+          "p_risky": 0.9526
+        },
+        {
+          "period": 18,
+          "wealth": 9611.57,
+          "drawdown": 0.3213,
+          "loss_streak": 0,
+          "alpha_t": 0.9205,
+          "action": "A",
+          "p_risky": 0.8355
+        },
+        {
+          "period": 19,
+          "wealth": 10764.96,
+          "drawdown": 0.2399,
+          "loss_streak": 0,
+          "alpha_t": 0.7117,
+          "action": "A",
+          "p_risky": 0.9627
+        },
+        {
+          "period": 20,
+          "wealth": 12056.76,
+          "drawdown": 0.1486,
+          "loss_streak": 0,
+          "alpha_t": 0.4671,
+          "action": "A",
+          "p_risky": 0.9994
+        },
+        {
+          "period": 21,
+          "wealth": 13503.57,
+          "drawdown": 0.0465,
+          "loss_streak": 0,
+          "alpha_t": 0.1679,
+          "action": "A",
+          "p_risky": 0.9941
+        },
+        {
+          "period": 22,
+          "wealth": 15124.0,
+          "drawdown": 0.0,
+          "loss_streak": 0,
+          "alpha_t": 0.0,
+          "action": "A",
+          "p_risky": 0.9991
+        },
+        {
+          "period": 23,
+          "wealth": 16938.88,
+          "drawdown": 0.0,
+          "loss_streak": 0,
+          "alpha_t": 0.0,
+          "action": "A",
+          "p_risky": 0.9997
+        },
+        {
+          "period": 24,
+          "wealth": 15244.99,
+          "drawdown": 0.1,
+          "loss_streak": 1,
+          "alpha_t": 0.5296,
+          "action": "A",
+          "p_risky": 0.9997
+        },
+        {
+          "period": 25,
+          "wealth": 17074.39,
+          "drawdown": 0.0,
+          "loss_streak": 0,
+          "alpha_t": 0.0,
+          "action": "A",
+          "p_risky": 0.8933
+        },
+        {
+          "period": 26,
+          "wealth": 19123.31,
+          "drawdown": 0.0,
+          "loss_streak": 0,
+          "alpha_t": 0.0,
+          "action": "A",
+          "p_risky": 0.999
+        },
+        {
+          "period": 27,
+          "wealth": 21418.11,
+          "drawdown": 0.0,
+          "loss_streak": 0,
+          "alpha_t": 0.0,
+          "action": "A",
+          "p_risky": 0.9948
+        },
+        {
+          "period": 28,
+          "wealth": 23988.29,
+          "drawdown": 0.0,
+          "loss_streak": 0,
+          "alpha_t": 0.0,
+          "action": "A",
+          "p_risky": 0.982
+        },
+        {
+          "period": 29,
+          "wealth": 21589.46,
+          "drawdown": 0.1,
+          "loss_streak": 1,
+          "alpha_t": 0.5296,
+          "action": "A",
+          "p_risky": 0.9669
+        },
+        {
+          "period": 30,
+          "wealth": 24180.19,
+          "drawdown": 0.0,
+          "loss_streak": 0,
+          "alpha_t": 0.0,
+          "action": "A",
+          "p_risky": 0.9466
+        },
+        {
+          "period": 31,
+          "wealth": 27081.81,
+          "drawdown": 0.0,
+          "loss_streak": 0,
+          "alpha_t": 0.0,
+          "action": "A",
+          "p_risky": 0.9047
+        },
+        {
+          "period": 32,
+          "wealth": 30331.63,
+          "drawdown": 0.0,
+          "loss_streak": 0,
+          "alpha_t": 0.0,
+          "action": "A",
+          "p_risky": 0.9991
+        },
+        {
+          "period": 33,
+          "wealth": 27298.47,
+          "drawdown": 0.1,
+          "loss_streak": 1,
+          "alpha_t": 0.5296,
+          "action": "A",
+          "p_risky": 0.9992
+        },
+        {
+          "period": 34,
+          "wealth": 24568.62,
+          "drawdown": 0.19,
+          "loss_streak": 2,
+          "alpha_t": 0.9798,
+          "action": "A",
+          "p_risky": 0.9047
+        },
+        {
+          "period": 35,
+          "wealth": 24617.76,
+          "drawdown": 0.1884,
+          "loss_streak": 0,
+          "alpha_t": 0.5754,
+          "action": "B",
+          "p_risky": 0.3208
+        },
+        {
+          "period": 36,
+          "wealth": 22155.98,
+          "drawdown": 0.2695,
+          "loss_streak": 1,
+          "alpha_t": 0.9887,
+          "action": "A",
+          "p_risky": 0.9954
+        },
+        {
+          "period": 37,
+          "wealth": 24814.7,
+          "drawdown": 0.1819,
+          "loss_streak": 0,
+          "alpha_t": 0.5579,
+          "action": "A",
+          "p_risky": 0.974
+        },
+        {
+          "period": 38,
+          "wealth": 22333.23,
+          "drawdown": 0.2637,
+          "loss_streak": 1,
+          "alpha_t": 0.9736,
+          "action": "A",
+          "p_risky": 0.9876
+        },
+        {
+          "period": 39,
+          "wealth": 20099.91,
+          "drawdown": 0.3373,
+          "loss_streak": 2,
+          "alpha_t": 1.3608,
+          "action": "A",
+          "p_risky": 0.9876
+        },
+        {
+          "period": 40,
+          "wealth": 20140.11,
+          "drawdown": 0.336,
+          "loss_streak": 0,
+          "alpha_t": 0.9575,
+          "action": "B",
+          "p_risky": 0.4073
+        },
+        {
+          "period": 41,
+          "wealth": 22556.92,
+          "drawdown": 0.2563,
+          "loss_streak": 0,
+          "alpha_t": 0.7545,
+          "action": "A",
+          "p_risky": 0.8355
+        },
+        {
+          "period": 42,
+          "wealth": 20301.23,
+          "drawdown": 0.3307,
+          "loss_streak": 1,
+          "alpha_t": 1.1441,
+          "action": "A",
+          "p_risky": 0.9933
+        },
+        {
+          "period": 43,
+          "wealth": 22737.38,
+          "drawdown": 0.2504,
+          "loss_streak": 0,
+          "alpha_t": 0.7391,
+          "action": "A",
+          "p_risky": 0.9241
+        },
+        {
+          "period": 44,
+          "wealth": 20463.64,
+          "drawdown": 0.3253,
+          "loss_streak": 1,
+          "alpha_t": 1.1307,
+          "action": "A",
+          "p_risky": 0.9859
+        },
+        {
+          "period": 45,
+          "wealth": 22919.28,
+          "drawdown": 0.2444,
+          "loss_streak": 0,
+          "alpha_t": 0.7235,
+          "action": "A",
+          "p_risky": 0.9466
+        },
+        {
+          "period": 46,
+          "wealth": 25669.59,
+          "drawdown": 0.1537,
+          "loss_streak": 0,
+          "alpha_t": 0.4811,
+          "action": "A",
+          "p_risky": 0.7549
+        },
+        {
+          "period": 47,
+          "wealth": 23102.63,
+          "drawdown": 0.2383,
+          "loss_streak": 1,
+          "alpha_t": 0.9077,
+          "action": "A",
+          "p_risky": 0.9975
+        },
+        {
+          "period": 48,
+          "wealth": 25874.94,
+          "drawdown": 0.1469,
+          "loss_streak": 0,
+          "alpha_t": 0.4624,
+          "action": "A",
+          "p_risky": 0.9149
+        },
+        {
+          "period": 49,
+          "wealth": 28979.94,
+          "drawdown": 0.0446,
+          "loss_streak": 0,
+          "alpha_t": 0.1618,
+          "action": "A",
+          "p_risky": 0.9914
+        },
+        {
+          "period": 50,
+          "wealth": 26081.94,
+          "drawdown": 0.1401,
+          "loss_streak": 1,
+          "alpha_t": 0.6434,
+          "action": "A",
+          "p_risky": 0.977
+        },
+        {
+          "period": 51,
+          "wealth": 29211.78,
+          "drawdown": 0.0369,
+          "loss_streak": 0,
+          "alpha_t": 0.1371,
+          "action": "A",
+          "p_risky": 0.9876
+        },
+        {
+          "period": 52,
+          "wealth": 26290.6,
+          "drawdown": 0.1332,
+          "loss_streak": 1,
+          "alpha_t": 0.6242,
+          "action": "A",
+          "p_risky": 0.9707
+        },
+        {
+          "period": 53,
+          "wealth": 29445.47,
+          "drawdown": 0.0292,
+          "loss_streak": 0,
+          "alpha_t": 0.1116,
+          "action": "A",
+          "p_risky": 0.8933
+        },
+        {
+          "period": 54,
+          "wealth": 26500.92,
+          "drawdown": 0.1263,
+          "loss_streak": 1,
+          "alpha_t": 0.6047,
+          "action": "A",
+          "p_risky": 0.7058
+        },
+        {
+          "period": 55,
+          "wealth": 29681.04,
+          "drawdown": 0.0214,
+          "loss_streak": 0,
+          "alpha_t": 0.085,
+          "action": "A",
+          "p_risky": 0.6514
+        },
+        {
+          "period": 56,
+          "wealth": 33242.76,
+          "drawdown": 0.0,
+          "loss_streak": 0,
+          "alpha_t": 0.0,
+          "action": "A",
+          "p_risky": 0.989
+        },
+        {
+          "period": 57,
+          "wealth": 37231.89,
+          "drawdown": 0.0,
+          "loss_streak": 0,
+          "alpha_t": 0.0,
+          "action": "A",
+          "p_risky": 0.8355
+        },
+        {
+          "period": 58,
+          "wealth": 41699.72,
+          "drawdown": 0.0,
+          "loss_streak": 0,
+          "alpha_t": 0.0,
+          "action": "A",
+          "p_risky": 0.7773
+        },
+        {
+          "period": 59,
+          "wealth": 37529.75,
+          "drawdown": 0.1,
+          "loss_streak": 1,
+          "alpha_t": 0.5296,
+          "action": "A",
+          "p_risky": 0.7311
+        },
+        {
+          "period": 60,
+          "wealth": 37604.81,
+          "drawdown": 0.0982,
+          "loss_streak": 0,
+          "alpha_t": 0.3243,
+          "action": "B",
+          "p_risky": 0.133
+        }
+      ]
+    },
+    "dynamic_somatic": {
+      "terminal_wealth": 10370.24,
+      "total_return_pct": 3.7,
+      "max_drawdown": 0.3144,
+      "risky_rate_overall": 0.2167,
+      "p_risky_calm": 0.9989,
+      "p_risky_drawdown": 0.1655,
+      "mean_alpha_t": 0.7156,
+      "max_alpha_t": 1.1507,
+      "trajectory": [
+        {
+          "period": 1,
+          "wealth": 11200.0,
+          "drawdown": 0.0,
+          "loss_streak": 0,
+          "alpha_t": 0.0,
+          "action": "A",
+          "p_risky": 0.9964
+        },
+        {
+          "period": 2,
+          "wealth": 10080.0,
+          "drawdown": 0.1,
+          "loss_streak": 1,
+          "alpha_t": 0.5296,
+          "action": "A",
+          "p_risky": 1.0
+        },
+        {
+          "period": 3,
+          "wealth": 10100.16,
+          "drawdown": 0.0982,
+          "loss_streak": 0,
+          "alpha_t": 0.3243,
+          "action": "B",
+          "p_risky": 0.4378
+        },
+        {
+          "period": 4,
+          "wealth": 11312.18,
+          "drawdown": 0.0,
+          "loss_streak": 0,
+          "alpha_t": 0.0,
+          "action": "A",
+          "p_risky": 0.7311
+        },
+        {
+          "period": 5,
+          "wealth": 12669.64,
+          "drawdown": 0.0,
+          "loss_streak": 0,
+          "alpha_t": 0.0,
+          "action": "A",
+          "p_risky": 0.9993
+        },
+        {
+          "period": 6,
+          "wealth": 14190.0,
+          "drawdown": 0.0,
+          "loss_streak": 0,
+          "alpha_t": 0.0,
+          "action": "A",
+          "p_risky": 0.9999
+        },
+        {
+          "period": 7,
+          "wealth": 12771.0,
+          "drawdown": 0.1,
+          "loss_streak": 1,
+          "alpha_t": 0.5296,
+          "action": "A",
+          "p_risky": 0.999
+        },
+        {
+          "period": 8,
+          "wealth": 12796.54,
+          "drawdown": 0.0982,
+          "loss_streak": 0,
+          "alpha_t": 0.3243,
+          "action": "B",
+          "p_risky": 0.3775
+        },
+        {
+          "period": 9,
+          "wealth": 11516.89,
+          "drawdown": 0.1884,
+          "loss_streak": 1,
+          "alpha_t": 0.7754,
+          "action": "A",
+          "p_risky": 0.867
+        },
+        {
+          "period": 10,
+          "wealth": 11539.92,
+          "drawdown": 0.1868,
+          "loss_streak": 0,
+          "alpha_t": 0.571,
+          "action": "B",
+          "p_risky": 0.0203
+        },
+        {
+          "period": 11,
+          "wealth": 12924.71,
+          "drawdown": 0.0892,
+          "loss_streak": 0,
+          "alpha_t": 0.2979,
+          "action": "A",
+          "p_risky": 0.7058
+        },
+        {
+          "period": 12,
+          "wealth": 11632.24,
+          "drawdown": 0.1803,
+          "loss_streak": 1,
+          "alpha_t": 0.7535,
+          "action": "A",
+          "p_risky": 0.9841
+        },
+        {
+          "period": 13,
+          "wealth": 11655.5,
+          "drawdown": 0.1786,
+          "loss_streak": 0,
+          "alpha_t": 0.5491,
+          "action": "B",
+          "p_risky": 0.2451
+        },
+        {
+          "period": 14,
+          "wealth": 13054.16,
+          "drawdown": 0.08,
+          "loss_streak": 0,
+          "alpha_t": 0.2709,
+          "action": "A",
+          "p_risky": 0.6514
+        },
+        {
+          "period": 15,
+          "wealth": 11748.75,
+          "drawdown": 0.172,
+          "loss_streak": 1,
+          "alpha_t": 0.7312,
+          "action": "A",
+          "p_risky": 0.9959
+        },
+        {
+          "period": 16,
+          "wealth": 10573.87,
+          "drawdown": 0.2548,
+          "loss_streak": 2,
+          "alpha_t": 1.1507,
+          "action": "A",
+          "p_risky": 0.5
+        },
+        {
+          "period": 17,
+          "wealth": 10595.02,
+          "drawdown": 0.2533,
+          "loss_streak": 0,
+          "alpha_t": 0.7468,
+          "action": "B",
+          "p_risky": 0.0017
+        },
+        {
+          "period": 18,
+          "wealth": 10616.21,
+          "drawdown": 0.2519,
+          "loss_streak": 0,
+          "alpha_t": 0.7429,
+          "action": "B",
+          "p_risky": 0.2018
+        },
+        {
+          "period": 19,
+          "wealth": 10637.44,
+          "drawdown": 0.2504,
+          "loss_streak": 0,
+          "alpha_t": 0.739,
+          "action": "B",
+          "p_risky": 0.2451
+        },
+        {
+          "period": 20,
+          "wealth": 10658.72,
+          "drawdown": 0.2489,
+          "loss_streak": 0,
+          "alpha_t": 0.7351,
+          "action": "B",
+          "p_risky": 0.1824
+        },
+        {
+          "period": 21,
+          "wealth": 10680.04,
+          "drawdown": 0.2474,
+          "loss_streak": 0,
+          "alpha_t": 0.7312,
+          "action": "B",
+          "p_risky": 0.2689
+        },
+        {
+          "period": 22,
+          "wealth": 10701.4,
+          "drawdown": 0.2458,
+          "loss_streak": 0,
+          "alpha_t": 0.7273,
+          "action": "B",
+          "p_risky": 0.3775
+        },
+        {
+          "period": 23,
+          "wealth": 10722.8,
+          "drawdown": 0.2443,
+          "loss_streak": 0,
+          "alpha_t": 0.7234,
+          "action": "B",
+          "p_risky": 0.133
+        },
+        {
+          "period": 24,
+          "wealth": 10744.24,
+          "drawdown": 0.2428,
+          "loss_streak": 0,
+          "alpha_t": 0.7195,
+          "action": "B",
+          "p_risky": 0.3208
+        },
+        {
+          "period": 25,
+          "wealth": 10765.73,
+          "drawdown": 0.2413,
+          "loss_streak": 0,
+          "alpha_t": 0.7155,
+          "action": "B",
+          "p_risky": 0.148
+        },
+        {
+          "period": 26,
+          "wealth": 10787.26,
+          "drawdown": 0.2398,
+          "loss_streak": 0,
+          "alpha_t": 0.7115,
+          "action": "B",
+          "p_risky": 0.4073
+        },
+        {
+          "period": 27,
+          "wealth": 10808.84,
+          "drawdown": 0.2383,
+          "loss_streak": 0,
+          "alpha_t": 0.7076,
+          "action": "B",
+          "p_risky": 0.3775
+        },
+        {
+          "period": 28,
+          "wealth": 9727.95,
+          "drawdown": 0.3144,
+          "loss_streak": 1,
+          "alpha_t": 1.1032,
+          "action": "A",
+          "p_risky": 0.5312
+        },
+        {
+          "period": 29,
+          "wealth": 9747.41,
+          "drawdown": 0.3131,
+          "loss_streak": 0,
+          "alpha_t": 0.8997,
+          "action": "B",
+          "p_risky": 0.0097
+        },
+        {
+          "period": 30,
+          "wealth": 9766.91,
+          "drawdown": 0.3117,
+          "loss_streak": 0,
+          "alpha_t": 0.8963,
+          "action": "B",
+          "p_risky": 0.0124
+        },
+        {
+          "period": 31,
+          "wealth": 9786.44,
+          "drawdown": 0.3103,
+          "loss_streak": 0,
+          "alpha_t": 0.8928,
+          "action": "B",
+          "p_risky": 0.0601
+        },
+        {
+          "period": 32,
+          "wealth": 9806.01,
+          "drawdown": 0.3089,
+          "loss_streak": 0,
+          "alpha_t": 0.8893,
+          "action": "B",
+          "p_risky": 0.0534
+        },
+        {
+          "period": 33,
+          "wealth": 9825.62,
+          "drawdown": 0.3076,
+          "loss_streak": 0,
+          "alpha_t": 0.8858,
+          "action": "B",
+          "p_risky": 0.0421
+        },
+        {
+          "period": 34,
+          "wealth": 9845.28,
+          "drawdown": 0.3062,
+          "loss_streak": 0,
+          "alpha_t": 0.8823,
+          "action": "B",
+          "p_risky": 0.2451
+        },
+        {
+          "period": 35,
+          "wealth": 9864.97,
+          "drawdown": 0.3048,
+          "loss_streak": 0,
+          "alpha_t": 0.8788,
+          "action": "B",
+          "p_risky": 0.026
+        },
+        {
+          "period": 36,
+          "wealth": 9884.7,
+          "drawdown": 0.3034,
+          "loss_streak": 0,
+          "alpha_t": 0.8752,
+          "action": "B",
+          "p_risky": 0.0025
+        },
+        {
+          "period": 37,
+          "wealth": 9904.46,
+          "drawdown": 0.302,
+          "loss_streak": 0,
+          "alpha_t": 0.8717,
+          "action": "B",
+          "p_risky": 0.0421
+        },
+        {
+          "period": 38,
+          "wealth": 9924.27,
+          "drawdown": 0.3006,
+          "loss_streak": 0,
+          "alpha_t": 0.8681,
+          "action": "B",
+          "p_risky": 0.026
+        },
+        {
+          "period": 39,
+          "wealth": 9944.12,
+          "drawdown": 0.2992,
+          "loss_streak": 0,
+          "alpha_t": 0.8646,
+          "action": "B",
+          "p_risky": 0.0025
+        },
+        {
+          "period": 40,
+          "wealth": 9964.01,
+          "drawdown": 0.2978,
+          "loss_streak": 0,
+          "alpha_t": 0.861,
+          "action": "B",
+          "p_risky": 0.011
+        },
+        {
+          "period": 41,
+          "wealth": 9983.94,
+          "drawdown": 0.2964,
+          "loss_streak": 0,
+          "alpha_t": 0.8574,
+          "action": "B",
+          "p_risky": 0.0953
+        },
+        {
+          "period": 42,
+          "wealth": 10003.91,
+          "drawdown": 0.295,
+          "loss_streak": 0,
+          "alpha_t": 0.8539,
+          "action": "B",
+          "p_risky": 0.026
+        },
+        {
+          "period": 43,
+          "wealth": 10023.91,
+          "drawdown": 0.2936,
+          "loss_streak": 0,
+          "alpha_t": 0.8503,
+          "action": "B",
+          "p_risky": 0.0601
+        },
+        {
+          "period": 44,
+          "wealth": 10043.96,
+          "drawdown": 0.2922,
+          "loss_streak": 0,
+          "alpha_t": 0.8467,
+          "action": "B",
+          "p_risky": 0.1645
+        },
+        {
+          "period": 45,
+          "wealth": 10064.05,
+          "drawdown": 0.2908,
+          "loss_streak": 0,
+          "alpha_t": 0.8431,
+          "action": "B",
+          "p_risky": 0.0022
+        },
+        {
+          "period": 46,
+          "wealth": 10084.18,
+          "drawdown": 0.2893,
+          "loss_streak": 0,
+          "alpha_t": 0.8394,
+          "action": "B",
+          "p_risky": 0.0331
+        },
+        {
+          "period": 47,
+          "wealth": 10104.35,
+          "drawdown": 0.2879,
+          "loss_streak": 0,
+          "alpha_t": 0.8358,
+          "action": "B",
+          "p_risky": 0.4688
+        },
+        {
+          "period": 48,
+          "wealth": 10124.56,
+          "drawdown": 0.2865,
+          "loss_streak": 0,
+          "alpha_t": 0.8322,
+          "action": "B",
+          "p_risky": 0.0421
+        },
+        {
+          "period": 49,
+          "wealth": 10144.8,
+          "drawdown": 0.2851,
+          "loss_streak": 0,
+          "alpha_t": 0.8285,
+          "action": "B",
+          "p_risky": 0.2018
+        },
+        {
+          "period": 50,
+          "wealth": 10165.09,
+          "drawdown": 0.2836,
+          "loss_streak": 0,
+          "alpha_t": 0.8249,
+          "action": "B",
+          "p_risky": 0.0003
+        },
+        {
+          "period": 51,
+          "wealth": 10185.42,
+          "drawdown": 0.2822,
+          "loss_streak": 0,
+          "alpha_t": 0.8212,
+          "action": "B",
+          "p_risky": 0.133
+        },
+        {
+          "period": 52,
+          "wealth": 10205.8,
+          "drawdown": 0.2808,
+          "loss_streak": 0,
+          "alpha_t": 0.8175,
+          "action": "B",
+          "p_risky": 0.133
+        },
+        {
+          "period": 53,
+          "wealth": 10226.21,
+          "drawdown": 0.2793,
+          "loss_streak": 0,
+          "alpha_t": 0.8138,
+          "action": "B",
+          "p_risky": 0.0675
+        },
+        {
+          "period": 54,
+          "wealth": 10246.66,
+          "drawdown": 0.2779,
+          "loss_streak": 0,
+          "alpha_t": 0.8101,
+          "action": "B",
+          "p_risky": 0.0601
+        },
+        {
+          "period": 55,
+          "wealth": 10267.15,
+          "drawdown": 0.2765,
+          "loss_streak": 0,
+          "alpha_t": 0.8064,
+          "action": "B",
+          "p_risky": 0.0851
+        },
+        {
+          "period": 56,
+          "wealth": 10287.69,
+          "drawdown": 0.275,
+          "loss_streak": 0,
+          "alpha_t": 0.8027,
+          "action": "B",
+          "p_risky": 0.133
+        },
+        {
+          "period": 57,
+          "wealth": 10308.26,
+          "drawdown": 0.2736,
+          "loss_streak": 0,
+          "alpha_t": 0.799,
+          "action": "B",
+          "p_risky": 0.2227
+        },
+        {
+          "period": 58,
+          "wealth": 10328.88,
+          "drawdown": 0.2721,
+          "loss_streak": 0,
+          "alpha_t": 0.7952,
+          "action": "B",
+          "p_risky": 0.3208
+        },
+        {
+          "period": 59,
+          "wealth": 10349.54,
+          "drawdown": 0.2706,
+          "loss_streak": 0,
+          "alpha_t": 0.7915,
+          "action": "B",
+          "p_risky": 0.0012
+        },
+        {
+          "period": 60,
+          "wealth": 10370.24,
+          "drawdown": 0.2692,
+          "loss_streak": 0,
+          "alpha_t": 0.7877,
+          "action": "B",
+          "p_risky": 0.0059
+        }
+      ]
+    }
+  }
+}

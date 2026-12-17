@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qwen4-behavioral-steering"
+version = "0.1.0"
+description = "Bidirectional Behavioral Fine-Tuning (MoE-Safe QLoRA), Residual-Stream Activation Steering, and Dynamic Financial Drawdown Somatic State Machine for Qwen4-35B-A3B."
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.10"
+authors = [
+    {name = "Jiaming Wang", email = "jiamingwang@tsinghua.edu.cn"}
+]
+keywords = [
+    "qwen4",
+    "moe",
+    "activation-steering",
+    "behavioral-finance",
+    "qlora",
+    "task-arithmetic",
+    "prospect-theory",
+    "llm-interpretability",
+]
+dependencies = [
+    "torch>=2.5.0",
+    "transformers>=5.26.0",
+    "peft>=0.14.0",
+    "accelerate>=1.3.0",
+    "bitsandbytes>=0.45.0",
+    "numpy>=1.26.0",
+    "pyyaml>=6.0",
+    "tqdm>=4.66.0",
+]
+
+[project.optional-dependencies]
+demo = ["gradio>=5.0.0", "matplotlib>=3.9.0"]
+cloud = ["modal>=1.0.0", "huggingface_hub>=0.28.0"]
+dev = ["pytest>=8.0.0", "ruff>=0.8.0"]
+
+[project.scripts]
+qwen4-train-lora = "qwen4_behavioral_steering.cli:train_lora_main"
+qwen4-extract-steering = "qwen4_behavioral_steering.cli:extract_steering_main"
+qwen4-alpha-sweep = "qwen4_behavioral_steering.cli:alpha_sweep_main"
+qwen4-demo = "qwen4_behavioral_steering.cli:demo_main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

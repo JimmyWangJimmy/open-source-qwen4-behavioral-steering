@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+.venv/
+.DS_Store
+.env
+/tmp/
+*.log
+# Keep directory structure but ignore large intermediate checkpoints
+artifacts/checkpoints/

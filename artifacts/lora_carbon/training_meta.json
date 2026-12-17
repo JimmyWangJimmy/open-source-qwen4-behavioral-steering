@@ -1,0 +1,39 @@
+{
+  "freeze_audit": {
+    "total_params": 55980857200,
+    "trainable_params": 16220160,
+    "trainable_pct": 0.028974,
+    "n_trainable_modules": 440,
+    "router_frozen_verified": true,
+    "matched_target_module_count": 220,
+    "sample_target_modules": [
+      "model.language_model.layers.0.linear_attn.out_proj",
+      "model.language_model.layers.0.linear_attn.in_proj_qkv",
+      "model.language_model.layers.0.mlp.shared_expert.gate_proj",
+      "model.language_model.layers.0.mlp.shared_expert.up_proj",
+      "model.language_model.layers.0.mlp.shared_expert.down_proj",
+      "model.language_model.layers.1.linear_attn.out_proj"
+    ]
+  },
+  "n_train_items": 659,
+  "n_val_items": 68,
+  "epochs": 2,
+  "r": 16,
+  "lora_alpha": 32,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.68407,
+      "train_w1": 0.12992,
+      "val_loss": 0.63622,
+      "val_w1": 0.09185
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.61919,
+      "train_w1": 0.08467,
+      "val_loss": 0.63586,
+      "val_w1": 0.08836
+    }
+  ]
+}

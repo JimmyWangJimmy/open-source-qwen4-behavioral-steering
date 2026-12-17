@@ -1,0 +1,46 @@
+\documentclass[10pt]{article}
+
+\usepackage[preprint]{tmlr}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{enumitem}
+\usepackage{caption}
+\emergencystretch=1.5em
+
+\definecolor{darkblue}{rgb}{0.10,0.22,0.48}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=darkblue,
+    citecolor=darkblue,
+    urlcolor=darkblue
+}
+
+\title{The Bidirectional Geometry of Risk-Bias Subspaces in Sparse MoE Language Models: Activation Steering, Weight Negation, the Diversity Trap, and Dynamic Drawdown Sensitivity}
+
+\author{\name Jiaming Wang \email jiamingwang@tsinghua.edu.cn \\
+      \addr School of Economics and Management / Shenzhen International Graduate School, Tsinghua University \\
+      Code, Weights \& Data: \url{https://github.com/JimmyWangJimmy/open-source-qwen4-behavioral-steering}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\input{sections/00_abstract}
+\end{abstract}
+
+\input{sections/01_intro}
+\input{sections/02_method}
+\input{sections/03_experiments}
+\input{sections/04_results}
+\input{sections/05_limitations_conclusion}
+
+\bibliography{references}
+\bibliographystyle{tmlr}
+
+\end{document}

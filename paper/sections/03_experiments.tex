@@ -1,0 +1,16 @@
+\section{Experimental Setup}
+\label{sec:experiments}
+
+\paragraph{Strict Zero-Leakage Data Split.}
+We download raw Choices13k selections \citep{peterson2021using} (clean two-outcome, no-feedback, non-ambiguous lotteries with $n \ge 10$ human participants) and \emph{explicitly exclude} all 240 problem IDs present in Paper~01's \texttt{CS-Manifold-Bench} \citep{wang2026manifold}. Remaining items are partitioned deterministically by SHA-256 hash into \texttt{train} ($n=659$ problems, expanded to 1,318 order-balanced \texttt{AB}/\texttt{BA} examples), \texttt{val} ($n=68$), and \texttt{id\_test} ($n=72$). Behavioral LoRA is trained for 2 epochs (batch size 4, gradient accumulation 4, AdamW $\text{lr}=10^{-4}$, cosine decay with 5\% warmup), reducing validation $W_1$ from $0.0919$ (epoch 1) to $0.0884$ (epoch 2; train $W_1=0.0847$).
+
+\paragraph{Evaluation Suite (\texttt{CS-Manifold-Bench} + Fluency Guardrail).}
+At every $\alpha \in \{-2.0, -1.5, -1.0, -0.5, -0.25, 0.0, +0.25, +0.5, +1.0, +1.5, +2.0\}$ for both Activation Steering and Behavioral LoRA, we evaluate exact single-token \texttt{A}/\texttt{B} log-probabilities (System-1 mode, zero sampling noise) across all four Paper~01 modules plus a fluency guardrail:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item \textbf{Choices13k Risk ($240 \times 2$ \texttt{AB}/\texttt{BA}):} Human distribution distance $W_1 = \frac{1}{240}\sum_i |p_{\text{model}}(A_i) - p_{\text{human}}(A_i)|$, non-FOSD EV rate, and strict \textbf{FOSD Violation Probability} on 60 dominated pairs (monitoring logical integrity).
+    \item \textbf{OOD Disposition Effect ($20 \times 2$ Gain/Loss pairs):} $\mathrm{DE} = \mathbb{E}[p_{\text{gain}}(\text{Sell}) - p_{\text{loss}}(\text{Sell})]$ on identical-prospect stock-holding scenarios differing only in purchase price ($+33\%$ unrealized gain vs.\ $-33\%$ unrealized loss).
+    \item \textbf{OOD Classic Linguistic Framing ($16 \times 2$ Gain/Loss pairs):} $\delta_{\text{frm}} = \mathbb{E}[p_{\text{loss}}(B) - p_{\text{gain}}(B)]$ across classic and isomorphic framing pairs, testing whether risk-bias steering transfers to pure wording shifts.
+    \item \textbf{25-Persona Homogeneity Matrix ($25 \times 20$):} SVD of the centered $25 \times 20$ choice matrix across 25 diverse investor personas on 20 high-disagreement lotteries, reporting \textbf{PC1 Variance Share} ($s_1^2 / \sum_k s_k^2$) and Effective Rank.
+    \item \textbf{Fluency Guardrail (PPL):} Token-weighted perplexity on a fixed 6-passage financial and economic reasoning sanity corpus to detect linguistic collapse at large $|\alpha|$.
+\end{itemize}
+All metric computations were unit-tested against Paper~01's archived \texttt{Qwen4-35B-A3B} logs, matching published figures to 4 decimal places.

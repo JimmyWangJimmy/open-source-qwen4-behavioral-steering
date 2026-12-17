@@ -1,0 +1,75 @@
+# Default configuration for Qwen/Qwen4-35B-A3B Behavioral Steering & QLoRA
+# Architecture: 40 layers (3:1 linear_attention : full_attention), 256 routed experts (top-8),
+# 1 shared expert per layer, Engram n-gram PLE table at layer 2, Hyper-Connections (hc_count=4).
+
+model:
+  model_id: "Qwen/Qwen4-35B-A3B"
+  dtype: "bfloat16"
+  load_in_4bit: true
+  bnb_4bit_quant_type: "nf4"
+  bnb_4bit_use_double_quant: true
+  trust_remote_code: false
+  attn_implementation: "sdpa"
+  # Offload the ~20.5B Engram n-gram PLE table to CPU RAM on 24-48GB single GPUs if needed
+  offload_ple_to_cpu: false
+
+lora:
+  r: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  bias: "none"
+  # STRICT MoE-Safe Target Pattern for Qwen4-35B-A3B:
+  # Adapts ONLY language_model Attention (self_attn + linear_attn) and Shared Expert.
+  # Strictly FREEZES MoE Router (mlp.gate, mlp.shared_expert_gate), Routed Experts (mlp.experts),
+  # Engram PLE table (ple.*), Vision encoder (model.visual.*), and MTP head (mtp.*).
+  target_modules_regex: "^model\\.language_model\\.layers\\.\\d+\\.(self_attn\\.(q_proj|k_proj|v_proj|o_proj)|linear_attn\\.(in_proj_qkv|out_proj)|mlp\\.shared_expert\\.(gate_proj|up_proj|down_proj))$"
+  # Patterns that MUST have 0 trainable parameters (verified at runtime before training)
+  forbidden_trainable_patterns:
+    - "mlp.gate"
+    - "shared_expert_gate"
+    - "mlp.experts"
+    - ".ple."
+    - "model.visual"
+    - "mtp."
+  epochs: 3
+  learning_rate: 1.0e-4
+  weight_decay: 0.01
+  warmup_ratio: 0.05
+  batch_size: 4
+  gradient_accumulation_steps: 4
+  max_length: 384
+  seed: 42
+  # Use Choices13k human choice probabilities as soft KL/BCE targets on Option A vs B token logits
+  use_soft_ab_loss: true
+  output_dir: "artifacts/lora_carbon"
+
+steering:
+  # Extract contrastive Human-vs-EV residual stream directions across all 40 layers
+  n_contrastive_pairs: 512
+  min_human_ev_divergence: 0.20
+  # Default active steering layers (40% to 75% depth of 40-layer backbone: layers 16..30)
+  default_layers: [16, 18, 20, 22, 24, 26, 28, 30]
+  normalize_vectors: true
+  output_path: "artifacts/steering_vectors.pt"
+
+somatic:
+  # Dynamic Financial Drawdown Somatic State Machine (60-period compounding environment)
+  n_periods: 60
+  initial_wealth: 10000.0
+  alpha_base: 0.0
+  drawdown_gain: 2.5          # lambda: sensitivity of alpha_t to max drawdown DD_t
+  streak_gain: 0.20           # additional somatic pain per consecutive losing period
+  alpha_min: -2.0
+  alpha_max: 2.0
+  # Non-linear pain curve: "power" (DD^0.88, Prospect Theory curvature) or "tanh" or "linear"
+  pain_curve: "power"
+  pain_exponent: 0.88
+
+evaluation:
+  benchmark_path: "data/cs_manifold_bench.json"
+  alpha_grid: [-2.0, -1.5, -1.0, -0.5, -0.25, 0.0, 0.25, 0.5, 1.0, 1.5, 2.0]
+  modes: ["steering", "lora"]
+  eval_personas: true
+  eval_ppl: true
+  ppl_max_tokens: 512
+  output_path: "results/alpha_sweep.json"
