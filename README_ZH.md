@@ -2,49 +2,83 @@
 
 **面向个人 PC / 单卡 GPU 的 MoE 安全 Behavioral LoRA + 残差流激活引导（Activation Steering）+ 动态金融回撤痛感状态机**
 
-> **[English Documentation (README.md)](README.md)** | **[对应论文 LaTeX 源码 (paper/main.tex)](paper/main.tex)**
+> **[English Documentation (README.md)](README.md)** ｜ **[对应论文 LaTeX 源码 (paper/main.tex)](paper/main.tex)**
 
 ---
 
-## 一句话看懂本项目
+## 这个项目解决什么问题？
 
-本项目基于 **`Qwen/Qwen4-35B-A3B`**（35B 文本主干 / 3B 激活，原生 BF16），提供了一套可复现的白盒“行为旋钮”（$\alpha \in [-2.0, +2.0]$），并在同一套基准上回答三个关键问题：
+大模型做金融决策时，存在一对很拧巴的矛盾：
+- **一方面太像“韭菜”**：从人类语料里学来了处置效应（股票涨一点就急着卖、亏了反而不舍得卖）；
+- **另一方面又太不像“人”**：真让它模拟真实散户连续炒股，哪怕账户大跌 40% 它也毫无恐惧；如果用传统微调（SFT）硬训它像人类，又会把 25 种不同性格的投资者压成同一个“平均人”。
 
-- **往正方向拧（$\alpha > 0$）**：能否让 AI 表现出更接近人类的风险厌恶与处置效应？接上实时回撤状态机后，能否让原本“亏钱不肉疼”的冷血模型在深度回撤期学会恐慌逃向现金？
-- **往反方向拧（$\alpha < 0$）**：能否在不重新预训练的前提下，直接把模型从人类语料中继承的处置效应（卖赢留亏）压下去，同时不把基础算术逻辑弄坏？
-- **“调脑电波” vs. “改权重”**：在稀疏 MoE 架构上，残差流激活引导（1.3 MB 向量）与 Behavioral LoRA（62 MB 权重）究竟谁更稳？
+我们在阿里最新开源的稀疏 MoE 模型 **`Qwen/Qwen4-35B-A3B`**（原生 BF16）上做了两套白盒控制方案，把控制强度统一成一根从 **`α = -2.0` 到 `α = +2.0` 的双向旋钮**：
+- **蓝线 — 残差流激活引导（Activation Steering，仅 1.3 MB 向量）**：不改模型权重，在推理时往中间层残差流里加减一个“风险偏置方向”；
+- **橙线 — MoE 安全 Behavioral LoRA（62 MB 权重，冻结 Router）**：仅微调注意力层与共享专家层（占总参 0.029%），推理时对权重增量做正负缩放。
+
+> **旋钮方向含义**：`α = 0` 是原版模型；`α > 0` 放大类人风险厌恶与偏置；`α < 0` 反向扣除模型继承的人类偏置。
 
 ---
 
-## 核心实证结果（`Qwen/Qwen4-35B-A3B`，原生 BF16）
+## 实验结果与三张核心图详解
 
-本仓库已附带在云端 Modal H200-141GB 上实测产出的全套交付物（[artifacts/lora_carbon/](artifacts/lora_carbon/)、[artifacts/steering_vectors.pt](artifacts/steering_vectors.pt)、[results/alpha_sweep.json](results/alpha_sweep.json)），所有指标均在严格剔除训练泄漏后的 Paper 01 `CS-Manifold-Bench` 零样本评测集上测得[^1]。
+以下全部图表与数据均来自云端 Modal H200-141GB 实测（产出文件已随仓附带：[artifacts/lora_carbon/](artifacts/lora_carbon/)、[artifacts/steering_vectors.pt](artifacts/steering_vectors.pt)、[results/alpha_sweep.json](results/alpha_sweep.json)），所有评测题均严格剔除训练集泄漏[^1]。
+
+---
+
+### 图 1：双向扫描全景图（`α ∈ [-2.0, +2.0]`）
 
 ![Qwen4-35B-A3B 双向碳基偏置子空间](results/figures/fig1_bidirectional_sweep.png)
 
-1. **残差流引导实现干净的双向调控，且反向去偏显著优于权重取反**：
-   - 在基座模型（$\alpha=0$，处置效应 `DE = +0.1651`）上，仅凭一个从静态彩票抽出的 **1.3 MB 残差流向量**，就能跨任务双向操控股票持仓的处置效应：正向（$\alpha = +0.25$）推升 **+58%** 至 `+0.2611`，反向（$\alpha = -0.50$）压低 **73%** 至 `+0.0450`，且语言流畅度（`PPL 7.19 -> 7.32`）与基础占优逻辑（`FOSD 0.186 -> 0.230`）保持平稳。
-   - 相比之下，把 Behavioral LoRA 权重直接取反（$\alpha \le -1.0$）虽然消除了 DE，但**基础占优送分题（FOSD）直接崩塌至随机瞎猜水平（`0.516–0.527`）**。
-2. **偏置轴正交性（不夸大泛化边界）**：
-   - 风险向量可跨任务迁移到股票处置效应（DE），但对纯措辞框架效应（$\delta_{\text{frm}}$）基本正交（维持在 `-0.029` 到 `+0.057` 之间），说明不同认知偏置在模型内部并非同一根轴。
-3. **静态行为微调的“多样性陷阱”**：
-   - 正向 Behavioral LoRA（$\alpha = +1.0$）能把 Choices13k 人类分布误差 $W_1$ 压到 **`0.0816`**（逼近人类样本理论噪声下界 `0.0890`），但代价是 25 类不同背景投资者画像的 **PC1 同质化比例从 `0.5691` 飙升至 `0.8972`**——越像“平均人”，越千人一面。
-4. **动态回撤诱发的恐慌逃向现金（Flight-to-Safety）**：
-   - 在 60 期连续复利沙盘中，静态基座（$\alpha = 0$）即使遇到 15% 以上深度回撤，仍保持 **`85.1%`** 的高风险持股概率；而接入动态回撤痛感状态机后，模型在平静期保持 `99.9%` 持股，进入深度回撤期后持股意愿骤降至 **`16.6%`**（-83.3 个百分点）[^2]。
+**怎么看这张图**：
+- **横轴**都是干预强度 `α`（中间虚线 `α = 0` 是原版模型；左边 `α < 0` 是反向去偏；右边 `α > 0` 是正向放大人类偏置）；
+- **蓝线（实线圆点）**是 1.3 MB 残差流激活引导（Activation Steering）；**橙线（虚线方点）**是 62 MB Behavioral LoRA 权重插值；浅蓝色阴影区域是激活引导的最佳反向去偏区间（`α ∈ [-0.50, -0.25]`）。
 
-![帕累托前沿对比](results/figures/fig2_pareto_frontiers.png)
-![60期动态回撤痛感沙盘](results/figures/fig3_somatic_drawdown_60p.png)
+**四个子图分别说明了什么**：
+- **左上 (a) Choices13k 人类分布距离 W₁（越低越像平均人类）**：绿虚线（`0.089`）是人类抽样理论下界。橙线（LoRA）在 `α = +1.0` 时把误差压到 **`0.0816`**，几乎完美拟合平均人类选择。
+- **右上 (b) 跨任务股票处置效应 DE（越高越“卖赢留亏”，越接近 0 越理性）**：原版模型（`α = 0`）DE = `+0.1651`。**蓝线（Steering）**仅凭从静态彩票学到的方向，往右轻轻拧到 `+0.25` 就把股票处置效应推高 **+58%**（`+0.2611`），往左拧到 `-0.50` 就把处置效应**砍掉 73%**（`+0.0450`）。
+- **左下 (c) 严格占优送分题违背率 FOSD（越低越好；红虚线 `0.50` 代表完全瞎猜）**：这是**最关键的对比**——当把橙线（LoRA 权重）往负方向取反（`α ≤ -1.0`）时，模型虽然没了处置效应，但**基础送分题直接崩塌到 `0.52`（和抛硬币一样瞎猜）**；而蓝线（Steering）在 `-0.50` 时依然稳在 `0.23` 左右。
+- **右下 (d) 25 人设同质化 PC1（左轴，越高越千人一面）与语言困惑度 PPL（右轴虚线，越低越流畅）**：橙线（LoRA）在 `α = +1.0` 拟合平均人类时，25 种不同性格人设的 **PC1 从 `0.569` 飙升到 `0.897`**（严重千人一面）；蓝线在 `[-0.50, +0.50]` 区间内流畅度 PPL 几乎不变（`7.19 → 7.32`）。
 
 ---
 
-## 三大核心模块
+### 图 2：两个核心权衡的帕累托前沿
 
-1. **MoE 安全 Behavioral LoRA（`src/qwen4_behavioral_steering/lora_trainer.py`）**：
-   - 仅微调语言模型的注意力层与共享专家层（仅占 55.98B 总参的 **0.029%**），通过运行时断言 **100% 冻结 MoE Router、256 个路由专家、20.5B Engram 表、视觉分支与 MTP 头**，支持免重载的连续双向权重缩放[^3]。
-2. **残差流激活引导（`src/qwen4_behavioral_steering/steering.py`）**：
-   - 在全部 40 层提取“人类偏好 vs. 期望值最大化”的对比均值差向量，原生兼容 Qwen4 的 4D Hyper-Connections 残差流张量，推理期通过 Forward Hook 零参数实时注入[^4]。
-3. **动态金融回撤痛感状态机（`src/qwen4_behavioral_steering/somatic_state.py`）**：
-   - 在 60 期复利波动沙盘中，将账户实时最大回撤与连续亏损期数闭环映射为实时激活引导强度 $\alpha_t$[^5]。
+![帕累托前沿对比](results/figures/fig2_pareto_frontiers.png)
+
+**怎么看这两张图（两张图都是“越靠左下角越好”）**：
+- **左图 (a) 反向去偏权衡（只看 `α ≤ 0`）**：横轴是基础逻辑送分题错误率（FOSD，越左越清醒），纵轴是残余处置效应 `|DE|`（越低去偏越彻底）。可以看到**蓝线（Steering）在 `-0.25 / -0.50` 稳稳贴在左下角最优区**，而橙线（LoRA 权重取反）一路向右崩到 `0.52`（彻底变傻）。结论：**反向去偏时，调残差流严格优于对权重取反。**
+- **右图 (b) 拟人度 vs. 多样性权衡（只看 `α ≥ 0`）**：横轴是越往左越像“平均人类”（W₁ 越小），纵轴是越往下群体越多样（PC1 越低）。橙线（LoRA）从 `α = 0` 往左上角一路狂奔——**虽然最像平均人类（W₁ = 0.082），却把群体多样性压扁到了 PC1 = 0.897**。这就是静态行为微调的“多样性陷阱”。
+
+---
+
+### 图 3：60 期动态金融回撤痛感状态机
+
+![60期动态回撤痛感沙盘](results/figures/fig3_somatic_drawdown_60p.png)
+
+**怎么看这张图**：
+- 我们让同一个 `Qwen4-35B-A3B` 模型连续炒 60 轮股（每轮二选一：继续持有正期望高波动股票，或者撤退到 +0.2%/期 的保本现金），经历完全相同的随机涨跌序列。
+- **上图 (a) 账户净值曲线**：灰色虚线是**原版静态模型（`α = 0`）**；蓝色实线是**接上动态回撤痛感状态机的模型（`αₜ` 随回撤实时增大）**。
+- **下图 (b) 持股意愿与实时痛感强度**：左轴是每期模型选择“继续持股”的概率，右轴橙色阴影是痛感状态机实时输出的引导强度 `αₜ`。
+  - **灰色虚线（静态原版）**：哪怕遭遇 15% 以上深度回撤，持股概率依然高达 **`85.1%`**（一路硬扛 40% 最大回撤，最终净值 USD 37,605），完全没有人类亏钱的恐惧感；
+  - **蓝色实线（动态痛感）**：平静期（回撤 ≤ 3%）持股概率高达 **`99.9%`**，但第 16 期遭遇大回撤、橙色阴影 `αₜ` 冲高后，深度回撤期持股概率**断崖式跌至 `16.6%`**（-83.3 个百分点），随后长期躲在低息现金里不敢再入场（最大回撤压低到 31.4%，但也错过了后续反弹，最终净值 USD 10,370）[^2]。
+
+---
+
+### 核心数值速查表
+
+| 干预强度 `α` | Steering W₁ ↓ | Steering DE | Steering δ_frm | Steering FOSD ↓ | Steering PC1 | Steering PPL | LoRA W₁ ↓ | LoRA DE | LoRA FOSD ↓ | LoRA PC1 | LoRA PPL |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`-2.00`** | 0.3157 | +0.0558 | +0.0016 | 0.2661 | 0.4680 | 7.58 | 0.2121 | +0.0088 | **0.5265** | 0.2253 | 8.09 |
+| **`-1.00`** | 0.2478 | +0.0880 | -0.0049 | 0.2891 | 0.6088 | 7.47 | 0.2083 | -0.0243 | **0.5155** | 0.2958 | 7.52 |
+| **`-0.50`** | **0.1968** | **+0.0450** | +0.0494 | **0.2298** | 0.6174 | **7.32** | 0.2891 | +0.1832 | 0.4643 | 0.3073 | 7.50 |
+| **`-0.25`** | 0.2021 | **+0.0545** | +0.0571 | **0.2052** | 0.5987 | **7.30** | 0.2991 | +0.1283 | 0.3140 | 0.4192 | 7.28 |
+| **`0.00`** | 0.2251 | +0.1651 | +0.0446 | 0.1863 | 0.5691 | 7.19 | 0.2251 | +0.1651 | 0.1863 | 0.5691 | 7.19 |
+| **`+0.25`** | 0.2647 | **+0.2611** | +0.0308 | 0.2061 | 0.5894 | 7.29 | 0.1121 | +0.2050 | 0.2448 | 0.7889 | 7.20 |
+| **`+1.00`** | 0.3212 | +0.1219 | +0.0683 | 0.2343 | 0.5532 | 7.58 | **0.0816** | +0.1152 | 0.2245 | **0.8972** | **7.03** |
+| **`+2.00`** | 0.3286 | +0.0727 | +0.1342 | 0.2971 | 0.3881 | 8.34 | 0.0968 | +0.0610 | 0.2842 | 0.8560 | 7.08 |
+
+> **诚实边界说明**：① 仅凭静态彩票提取的风险方向能双向操控股票处置效应（DE），但对纯措辞框架效应（`δ_frm`）基本无效（维持在 `-0.029` 到 `+0.057` 之间），说明不同认知偏置在表征空间是正交的；② 反向去偏并非零代价，在最优区间 `-0.50` 时 FOSD 仍有温和上升（`0.186 → 0.230`）。
 
 ---
 
@@ -55,17 +89,17 @@
 pip install -e ".[demo,dev]"
 ```
 
-### 2. 一键体验 Demo（零 GPU 也可跑）
+### 2. 一键体验 Demo（无 GPU 也能跑）
 ```bash
-# 命令行模拟器：快速体验 60 期动态回撤状态机并读取已产出的 alpha_sweep.json
+# 命令行模拟器：直接体验 60 期动态回撤状态机并读取本仓库已产出的 alpha_sweep.json
 python scripts/demo.py --mode simulator --ui cli
 
-# Gradio 交互式网页界面（有单卡 GPU 时加 --mode live 实时拖动 alpha 滑块）
+# Gradio 交互式网页界面（单卡 GPU 部署后加 --mode live 实时拖动 alpha 滑块）
 python scripts/demo.py --mode live --ui gradio --port 7860
 ```
 
 ### 3. 云端一键复现（Modal H200-141GB，原生 BF16）
-> 提示：若本机开启了 `HTTP_PROXY` / `ALL_PROXY` 代理，调用 `modal` 时请先清空代理变量以免中断 gRPC 连接。
+> 提示：若本机开了 `HTTP_PROXY` / `ALL_PROXY`，调用 `modal` 时请先清空代理变量以免中断 gRPC 连接。
 
 ```bash
 # 1. 登录 Modal
@@ -74,13 +108,13 @@ HTTP_PROXY="" HTTPS_PROXY="" ALL_PROXY="" modal token new
 # 2. 后台托管运行全流程（约 20 分钟）
 HTTP_PROXY="" HTTPS_PROXY="" ALL_PROXY="" modal run --detach cloud/modal_runner.py
 
-# 3. 拉取全部交付物回本地
+# 3. 拉取全部产出回本地
 HTTP_PROXY="" HTTPS_PROXY="" ALL_PROXY="" modal volume get qwen4-behavioral-steering-vol /artifacts/steering_vectors.pt artifacts/steering_vectors.pt
 HTTP_PROXY="" HTTPS_PROXY="" ALL_PROXY="" modal volume get qwen4-behavioral-steering-vol /artifacts/lora_carbon artifacts/
 HTTP_PROXY="" HTTPS_PROXY="" ALL_PROXY="" modal volume get qwen4-behavioral-steering-vol /results/alpha_sweep.json results/alpha_sweep.json
 ```
 
-### 4. 重绘论文图表 & 运行单元测试
+### 4. 重绘全部论文图 & 运行本地单元测试
 ```bash
 python scripts/plot_results.py
 pytest -v tests/test_core_pipeline.py
@@ -90,8 +124,26 @@ pytest -v tests/test_core_pipeline.py
 
 ## 技术脚注与公式细节
 
-[^1]: **零泄漏切分与评测协议**：训练数据取自 Choices13k 无反馈、非模糊两结果彩票（`n >= 10`），显式剔除 Paper 01 `CS-Manifold-Bench` 全部 240 题后按 SHA-256 哈希切分为 `train=659`（A/B 顺序平衡后 1,318 样本）、`val=68`、`id_test=72`。推理期采用 `tokenizer-compat` 并设置 `reasoning_effort="off"`（闭合 `<think></think>`），通过精确单 Token `A`/`B` 对数概率提取消除采样噪声。
-[^2]: **行为机制界定**：60 期动态沙盘刻画的是**账户级连续回撤下的风险厌恶飙升与逃向现金（Drawdown-Induced Flight-to-Safety，Barberis-Huang-Santos 2001）**，并在当前单条随机路径中表现出躲进低息现金（+0.2%/期）后的持续滞后效应；这与个股浮亏死扛不卖的“处置效应”分属不同行为机制（后者已在静态 Module III 中单独验证）。
-[^3]: **MoE 冻结正则与软分布损失**：LoRA（$r=16, \alpha=32$）仅匹配 `self_attn.{q,k,v,o}_proj`、`linear_attn.{in_proj_qkv,out_proj}` 与 `mlp.shared_expert.{gate,up,down}_proj` 共 220 个线性层（16,220,160 可训练参数），显式断言 `mlp.gate`、`shared_expert_gate`、`mlp.experts`、`.ple.`、`model.visual`、`mtp.` 可训练参数为 0。训练目标为软分布二元交叉熵加格式锚定：$\mathcal{L} = \mathrm{BCEWithLogits}(\ell_A - \ell_B, p_{\text{human}}(A)) - 0.10 \log(e^{\ell_A} + e^{\ell_B})$。
-[^4]: **CAA 向量公式**：基于 $N=256$ 对高分歧 Choices13k 样本，计算每层归一化均值差 $v_{\text{carbon}}^{(\ell)} = \tilde{v}^{(\ell)} / \|\tilde{v}^{(\ell)}\|_2$，其中 $\tilde{v}^{(\ell)} = \frac{1}{N}\sum_i [h^{(\ell)}(\text{prompt}_i + c^{\text{human}}_i) - h^{(\ell)}(\text{prompt}_i + c^{\text{EV}}_i)]$，默认注入 40%–75% 深度层 `[16, 18, 20, 22, 24, 26, 28, 30]`。
-[^5]: **动态痛感映射**：采用前景理论曲率映射 $\alpha_t = \mathrm{clip}(\alpha_0 + \lambda \cdot DD_t^{0.88} + \eta \cdot k_t, -2.0, +2.0)$，默认 $\alpha_0=0.0, \lambda=2.5, \eta=0.20$，其中 $DD_t = 1 - W_t / \max_{s \le t} W_s$，$k_t$ 为连亏期数。
+[^1]: **零泄漏切分与评测协议**：训练集取自 Choices13k 无反馈、非模糊两结果彩票（`n >= 10`），显式剔除 Paper 01 `CS-Manifold-Bench` 全部 240 道评测题后按 SHA-256 哈希切分为 `train=659`（A/B 顺序平衡后 1,318 样本）、`val=68`、`id_test=72`。推理采用 `tokenizer-compat` 并设置 `reasoning_effort="off"`，通过单 Token `A`/`B` 精确对数概率提取消除采样噪声。
+
+[^2]: **行为机制界定**：图 3 的 60 期沙盘刻画的是**账户级连续回撤下的风险厌恶飙升与恐慌逃向现金（Drawdown-Induced Flight-to-Safety，Barberis-Huang-Santos 2001）**，并在当前单条随机路径下表现出躲进低息现金后的持续滞后效应；这与个股浮亏死扛不卖的“处置效应”分属不同行为机制（后者已在图 1(b) 的静态金融题中单独验证）。
+
+### 核心公式附录（供论文复现参考）
+
+- **MoE 安全 Behavioral LoRA**（`r=16, lora_alpha=32`，仅匹配 220 个注意力与共享专家线性层，占总参 0.029%，运行时断言 MoE Router、256 路由专家、Engram 表、视觉分支与 MTP 头 100% 冻结）：
+
+```math
+\mathcal{L}_{\text{behav}} = \mathrm{BCEWithLogits}\!\left(\ell_A - \ell_B,\; p_{\text{human}}(\text{slot } A)\right) - 0.10 \log\!\left(e^{\ell_A} + e^{\ell_B}\right)
+```
+
+- **残差流对比激活引导向量 CAA**（基于 256 对高分歧 Choices13k 样本，默认注入 40%–75% 深度层 `[16, 18, 20, 22, 24, 26, 28, 30]`，原生兼容 Qwen4 4D Hyper-Connections 张量）：
+
+```math
+v_{\text{carbon}}^{(\ell)} = \frac{\tilde{v}^{(\ell)}}{\|\tilde{v}^{(\ell)}\|_2}, \qquad \tilde{v}^{(\ell)} = \frac{1}{N}\sum_{i=1}^{N} \left[h^{(\ell)}(\text{prompt}_i + c^{\text{human}}_i) - h^{(\ell)}(\text{prompt}_i + c^{\text{EV}}_i)\right]
+```
+
+- **动态回撤痛感状态机**（默认 `α₀ = 0.0, λ = 2.5, η = 0.20`，其中 `DDₜ` 为账户实时最大回撤，`kₜ` 为连亏期数）：
+
+```math
+\alpha_t = \mathrm{clip}\!\left(\alpha_0 + \lambda \cdot DD_t^{0.88} + \eta \cdot k_t,\; -2.0,\; +2.0\right)
+```

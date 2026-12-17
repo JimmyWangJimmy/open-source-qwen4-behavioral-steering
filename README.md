@@ -10,71 +10,116 @@
 
 ---
 
-## Overview
+## What This Project Does
 
-This open-source toolkit provides a reproducible white-box behavioral control knob ($\alpha \in [-2.0, +2.0]$) for **`Qwen/Qwen4-35B-A3B`** (55.98B total parameters, 3B active, native BF16), enabling controlled head-to-head comparison of **Residual-Stream Activation Steering**, **MoE-Safe Behavioral LoRA**, and a **Dynamic Financial Drawdown Somatic State Machine** on strictly leak-free out-of-distribution (OOD) financial decision benchmarks[^1].
+LLMs exhibit a paradoxical behavioral profile in finance: they inherit retail-investor biases such as the disposition effect (selling winners too early, holding losers too long) from pretraining text, yet remain largely insensitive to cumulative portfolio drawdowns—and when fine-tuned statically on human choices, collapse diverse personas into a single "average human."
+
+On **`Qwen/Qwen4-35B-A3B`** (55.98B total parameters, 3B active, native BF16), this toolkit puts two white-box interventions onto a single bidirectional control knob (`α ∈ [-2.0, +2.0]`):
+- **Blue line — Residual-Stream Activation Steering (1.3 MB vectors):** Zero weight changes; adds/subtracts a learned risk-bias direction in mid-late layers at inference time.
+- **Orange line — MoE-Safe Behavioral LoRA (62 MB weights, Router Frozen):** Adapts only attention and shared-expert projections (0.029% of parameters), scaled positively or negatively at inference time.
+
+> **Knob convention:** `α = 0` is the base model; `α > 0` amplifies human-like risk bias; `α < 0` reverse-debiases inherited heuristics.
 
 ---
 
-## Key Empirical Results (`Qwen/Qwen4-35B-A3B`, Native BF16)
+## Empirical Results & Figure-by-Figure Reading Guide
 
-All deliverables ([artifacts/lora_carbon/](artifacts/lora_carbon/), [artifacts/steering_vectors.pt](artifacts/steering_vectors.pt), [results/alpha_sweep.json](results/alpha_sweep.json)) are included directly in this repository from a verified Modal H200-141GB run.
+All deliverables ([artifacts/lora_carbon/](artifacts/lora_carbon/), [artifacts/steering_vectors.pt](artifacts/steering_vectors.pt), [results/alpha_sweep.json](results/alpha_sweep.json)) are included in this repository from a verified native-BF16 run on Modal H200-141GB using strictly leak-free splits[^1].
+
+---
+
+### Figure 1: Full Bidirectional Sweep (`α ∈ [-2.0, +2.0]`)
 
 ![Bidirectional Carbon-Bias Subspace on Qwen4-35B-A3B](results/figures/fig1_bidirectional_sweep.png)
 
-| $\alpha$ | Steering $W_1 \downarrow$ | Steering DE | Steering $\delta_{\text{frm}}$ | Steering FOSD $\downarrow$ | Steering PC1 | Steering PPL | LoRA $W_1 \downarrow$ | LoRA DE | LoRA FOSD $\downarrow$ | LoRA PC1 | LoRA PPL |
-| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **$-2.00$** | 0.3157 | +0.0558 | +0.0016 | 0.2661 | 0.4680 | 7.58 | 0.2121 | +0.0088 | **0.5265** | 0.2253 | 8.09 |
-| **$-1.00$** | 0.2478 | +0.0880 | -0.0049 | 0.2891 | 0.6088 | 7.47 | 0.2083 | -0.0243 | **0.5155** | 0.2958 | 7.52 |
-| **$-0.50$** | **0.1968** | **+0.0450** | +0.0494 | **0.2298** | 0.6174 | **7.32** | 0.2891 | +0.1832 | 0.4643 | 0.3073 | 7.50 |
-| **$-0.25$** | 0.2021 | **+0.0545** | +0.0571 | **0.2052** | 0.5987 | **7.30** | 0.2991 | +0.1283 | 0.3140 | 0.4192 | 7.28 |
-| **$0.00$** | 0.2251 | +0.1651 | +0.0446 | 0.1863 | 0.5691 | 7.19 | 0.2251 | +0.1651 | 0.1863 | 0.5691 | 7.19 |
-| **$+0.25$** | 0.2647 | **+0.2611** | +0.0308 | 0.2061 | 0.5894 | 7.29 | 0.1121 | +0.2050 | 0.2448 | 0.7889 | 7.20 |
-| **$+1.00$** | 0.3212 | +0.1219 | +0.0683 | 0.2343 | 0.5532 | 7.58 | **0.0816** | +0.1152 | 0.2245 | **0.8972** | **7.03** |
-| **$+2.00$** | 0.3286 | +0.0727 | +0.1342 | 0.2971 | 0.3881 | 8.34 | 0.0968 | +0.0610 | 0.2842 | 0.8560 | 7.08 |
+**How to read this figure:**
+- The **x-axis** is intervention strength `α` (vertical dotted line `α = 0` = unmodified base model; left = reverse debiasing; right = amplifying human bias).
+- **Solid blue** = 1.3 MB Activation Steering; **dashed orange** = 62 MB Behavioral LoRA; **light-blue shading** (`α ∈ [-0.50, -0.25]`) marks the reverse-debiasing sweet spot.
+- **(a) Choices13k Human Distance W₁ (lower = closer to average human):** Green dashed line (`0.089`) is the human finite-sample noise floor. Positive LoRA (`α = +1.0`) reaches **`0.0816`**.
+- **(b) OOD Stock Disposition Effect DE (0 = unbiased):** Starting from `+0.1651` at `α = 0`, **Activation Steering** extracted solely from static lotteries pushes OOD stock DE **+58%** up to `+0.2611` (`α = +0.25`) and cuts it **-73%** down to **`+0.0450`** (`α = -0.50`).
+- **(c) Strict Dominance Guardrail FOSD (lower = better; red dashed `0.50` = random guessing):** Negating LoRA weights (`α ≤ -1.0`) collapses logical dominance to **chance (`0.516–0.527`)**, whereas Steering stays bounded (`0.205–0.230`) in the debiasing sweet spot.
+- **(d) 25-Persona Homogenization PC1 (left axis) & Perplexity PPL (right axis):** Positive LoRA's average-human fit (`α = +1.0`) pushes 25-persona **PC1 from `0.569` up to `0.897`** (severe 1D collapse), while Steering preserves fluency (`PPL 7.19 → 7.32`).
 
-- **Steering Pareto-Dominates Weight Negation:** A 1.3 MB residual-stream vector at $\alpha \in [-0.50, -0.25]$ cuts OOD Disposition Effect by **73%** (`+0.1651 -> +0.0450`) with stable fluency (`PPL 7.19 -> 7.32`) and bounded dominance violations (`FOSD 0.205–0.230`). By contrast, LoRA Weight Negation ($\alpha \le -1.0$) collapses FOSD to chance (`0.516–0.527`).
-- **Heuristic-Axis Orthogonality:** Choices13k risk directions transfer cleanly to cross-task Disposition Effect, whereas classic linguistic framing ($\delta_{\text{frm}}$) remains largely orthogonal (`-0.029` to `+0.057`).
-- **The Static SFT Diversity Trap:** Positive Behavioral LoRA ($\alpha = +1.0$) drives Choices13k $W_1$ down to **`0.0816`** (near the `0.0890` human sampling noise floor), but pushes 25-persona homogenization **`PC1: 0.5691 -> 0.8972`**.
-- **Dynamic Drawdown Flight-to-Safety:** In the 60-period compounding sandbox, coupling live portfolio drawdown to steering strength shifts deep-drawdown ($DD \ge 15\%$) risky allocation from `0.9989` (calm) down to **`0.1655`** ($-83.3$ pp), whereas static $\alpha=0$ stays largely unmoved (`0.9410 -> 0.8512`)[^2].
+---
+
+### Figure 2: Reverse-Debiasing & Fidelity–Diversity Pareto Frontiers
 
 ![Pareto Frontiers](results/figures/fig2_pareto_frontiers.png)
+
+**How to read both panels (lower-left is better in both):**
+- **(a) Reverse-Debiasing Frontier (`α ≤ 0`):** X-axis is FOSD violation probability (logical integrity); Y-axis is residual `|DE|`. **Activation Steering sits cleanly in the lower-left optimal region**, strictly Pareto-dominating LoRA Weight Negation.
+- **(b) Fidelity vs. Diversity Trade-Off (`α ≥ 0`):** X-axis is average-human distance `W₁`; Y-axis is 25-persona homogenization `PC1`. Static Behavioral LoRA travels sharply to the upper-left—achieving near-floor `W₁ = 0.082` only by collapsing persona diversity to `PC1 = 0.897` (**the Static SFT Diversity Trap**).
+
+---
+
+### Figure 3: 60-Period Dynamic Financial Drawdown Somatic State Machine
+
 ![60-Period Dynamic Somatic Drawdown Sandbox](results/figures/fig3_somatic_drawdown_60p.png)
+
+**How to read this figure:**
+- Under identical realized return shocks across 60 compounding periods, the model chooses each period between staying invested in positive-EV risky equity or retreating to safe cash (+0.2%/period).
+- **Top (a) Portfolio Wealth:** Dashed gray = static base model (`α = 0`); solid blue = Dynamic Somatic State Machine (`αₜ` rises with realized drawdown and loss streaks).
+- **Bottom (b) Risk-Taking Probability & Live `αₜ`:** Static `α = 0` stays nearly drawdown-insensitive (`94.1%` calm → `85.1%` at `DD ≥ 15%`), riding through a 40% max drawdown to USD 37,605. With dynamic somatic feedback, risky allocation drops from **`99.9%`** (calm) to **`16.6%`** under deep drawdown (-83.3 pp), exhibiting persistent post-drawdown retreat into cash (max drawdown 31.4%, terminal USD 10,370)[^2].
+
+---
+
+### Full Numerical Summary
+
+| `α` | Steering W₁ ↓ | Steering DE | Steering δ_frm | Steering FOSD ↓ | Steering PC1 | Steering PPL | LoRA W₁ ↓ | LoRA DE | LoRA FOSD ↓ | LoRA PC1 | LoRA PPL |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`-2.00`** | 0.3157 | +0.0558 | +0.0016 | 0.2661 | 0.4680 | 7.58 | 0.2121 | +0.0088 | **0.5265** | 0.2253 | 8.09 |
+| **`-1.00`** | 0.2478 | +0.0880 | -0.0049 | 0.2891 | 0.6088 | 7.47 | 0.2083 | -0.0243 | **0.5155** | 0.2958 | 7.52 |
+| **`-0.50`** | **0.1968** | **+0.0450** | +0.0494 | **0.2298** | 0.6174 | **7.32** | 0.2891 | +0.1832 | 0.4643 | 0.3073 | 7.50 |
+| **`-0.25`** | 0.2021 | **+0.0545** | +0.0571 | **0.2052** | 0.5987 | **7.30** | 0.2991 | +0.1283 | 0.3140 | 0.4192 | 7.28 |
+| **`0.00`** | 0.2251 | +0.1651 | +0.0446 | 0.1863 | 0.5691 | 7.19 | 0.2251 | +0.1651 | 0.1863 | 0.5691 | 7.19 |
+| **`+0.25`** | 0.2647 | **+0.2611** | +0.0308 | 0.2061 | 0.5894 | 7.29 | 0.1121 | +0.2050 | 0.2448 | 0.7889 | 7.20 |
+| **`+1.00`** | 0.3212 | +0.1219 | +0.0683 | 0.2343 | 0.5532 | 7.58 | **0.0816** | +0.1152 | 0.2245 | **0.8972** | **7.03** |
+| **`+2.00`** | 0.3286 | +0.0727 | +0.1342 | 0.2971 | 0.3881 | 8.34 | 0.0968 | +0.0610 | 0.2842 | 0.8560 | 7.08 |
+
+> **Scope & Limitations:** (1) Risk directions learned from Choices13k transfer to cross-task Disposition Effect (DE), whereas classic linguistic framing (`δ_frm`) remains largely orthogonal (`-0.029` to `+0.057`). (2) Reverse debiasing is not zero-cost: FOSD rises modestly from `0.1863` to `0.2298` at `α = -0.50`.
 
 ---
 
 ## Quickstart
 
-### 1. Install
 ```bash
+# 1. Install
 pip install -e ".[demo,dev]"
-```
 
-### 2. One-Click Demo (Zero-GPU Simulator or Live GPU)
-```bash
-# Instant zero-GPU simulator
+# 2. Zero-GPU CLI simulator (or add --mode live --ui gradio on GPU)
 python scripts/demo.py --mode simulator --ui cli
 
-# Interactive Gradio Web UI (pass --mode live on GPU)
-python scripts/demo.py --mode live --ui gradio --port 7860
-```
-
-### 3. Cloud Reproduction on Modal (H200-141GB, Native BF16)
-```bash
+# 3. Cloud reproduction on Modal H200-141GB (native BF16)
 HTTP_PROXY="" HTTPS_PROXY="" ALL_PROXY="" modal token new
 HTTP_PROXY="" HTTPS_PROXY="" ALL_PROXY="" modal run --detach cloud/modal_runner.py
-```
 
-### 4. Regenerate Figures & Run Unit Tests
-```bash
+# 4. Regenerate figures & run unit tests
 python scripts/plot_results.py
 pytest -v tests/test_core_pipeline.py
 ```
 
 ---
 
-## Technical Footnotes
+## Technical Footnotes & Equations
 
-[^1]: **Zero-Leakage Split & Evaluation Protocol:** Training uses clean two-outcome Choices13k lotteries (`Feedback=False`, `Amb=False`, `LotShapeB=0`, `n >= 10`) after excluding all 240 problem IDs from Paper 01's `CS-Manifold-Bench` (`train=659` items / 1,318 AB+BA order-balanced examples, `val=68`, `id_test=72`). Evaluation extracts exact single-token `A`/`B` log-probabilities using `tokenizer-compat` with `reasoning_effort="off"`.
-[^2]: **Behavioral Distinction:** The 60-period sandbox models *portfolio-level drawdown-induced flight-to-safety* (Barberis, Huang & Santos, 2001)—including persistent cash-trap hysteresis on a single realized return path—which is conceptually distinct from single-stock disposition-effect holding of losing positions (evaluated separately in Module III).
-[^3]: **MoE-Safe LoRA & Steering Details:** LoRA ($r=16, \alpha=32$) adapts only 220 attention and shared-expert linear layers (16.22M / 55.98B = `0.029%`), keeping `mlp.gate`, `shared_expert_gate`, `mlp.experts`, `.ple.`, `model.visual`, and `mtp.` strictly frozen (`assert_router_frozen`). Steering vectors are L2-normalized mean contrastive differences across $N=256$ high-divergence Choices13k pairs injected at layers `[16, 18, 20, 22, 24, 26, 28, 30]` (40%–75% depth), transparently supporting 4D Hyper-Connections `(B, T, 4, D)`.
+[^1]: **Zero-Leakage Split & Evaluation:** Training uses clean two-outcome Choices13k lotteries (`Feedback=False`, `Amb=False`, `LotShapeB=0`, `n >= 10`) after excluding all 240 problem IDs from Paper 01's `CS-Manifold-Bench` (`train=659` / 1,318 order-balanced examples, `val=68`, `id_test=72`). Evaluation extracts exact single-token `A`/`B` log-probabilities via `tokenizer-compat` with `reasoning_effort="off"`.
+
+[^2]: **Behavioral Distinction:** Figure 3 models *portfolio-level drawdown-induced flight-to-safety* (Barberis, Huang & Santos, 2001) on a single realized return path (including cash-trap hysteresis after peak drawdown), which is conceptually distinct from single-stock disposition-effect holding of losers (evaluated separately in Figure 1b).
+
+- **MoE-Safe Behavioral LoRA** (`r=16, lora_alpha=32`, 220 attention & shared-expert layers = 0.029% of params; router, 256 routed experts, Engram PLE, vision, and MTP strictly frozen):
+
+```math
+\mathcal{L}_{\text{behav}} = \mathrm{BCEWithLogits}\!\left(\ell_A - \ell_B,\; p_{\text{human}}(\text{slot } A)\right) - 0.10 \log\!\left(e^{\ell_A} + e^{\ell_B}\right)
+```
+
+- **Residual-Stream Steering Vector (CAA)** (`N=256` contrastive pairs, injected at layers `[16, 18, 20, 22, 24, 26, 28, 30]`, 4D Hyper-Connections compatible):
+
+```math
+v_{\text{carbon}}^{(\ell)} = \frac{\tilde{v}^{(\ell)}}{\|\tilde{v}^{(\ell)}\|_2}, \qquad \tilde{v}^{(\ell)} = \frac{1}{N}\sum_{i=1}^{N} \left[h^{(\ell)}(\text{prompt}_i + c^{\text{human}}_i) - h^{(\ell)}(\text{prompt}_i + c^{\text{EV}}_i)\right]
+```
+
+- **Dynamic Somatic Drawdown Mapping** (`α₀ = 0.0, λ = 2.5, η = 0.20`):
+
+```math
+\alpha_t = \mathrm{clip}\!\left(\alpha_0 + \lambda \cdot DD_t^{0.88} + \eta \cdot k_t,\; -2.0,\; +2.0\right)
+```
