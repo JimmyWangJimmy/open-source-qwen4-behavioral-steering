@@ -45,3 +45,62 @@ Ablate Stream~1 (Unit Renorm)        & $+0.0497$ (0.0364) & 0.2705 (0.089) & 7.1
 \end{tabular}%
 }
 \end{table}
+
+
+\subsection{Black-Box Prompting Paradox, Hybrid Synergy, and Cross-Corpus Framing Convergence}
+A natural question for financial DSS designers is why white-box activation steering is needed when system prompts can directly instruct an LLM to behave rationally. Table~\ref{tab:cross_arch} (Panel~A) and Figure~\ref{fig:cross_arch}(a) compare two black-box debiasing prompts against 320\,KB Stream~1 steering on clean BF16 Qwen4-35B-A3B: a generic expected-value prompt (\emph{P1: Rational EV}) and an explicit behavioral-finance debiasing prompt instructing the model to eliminate the disposition effect and ignore purchase prices (\emph{P2: Anti-Disposition}).\footnote{Exact prompts: P1 instructs the model to maximize expected value, strictly prefer dominating payoffs, and ignore emotional bias; P2 explicitly instructs the model to eliminate the disposition effect, loss aversion, and framing bias, ignore historical purchase prices and sunk costs, and treat unrealized gains and losses symmetrically.}
+
+The results expose a stark \emph{Prompt Debiasing Paradox}. On Qwen4-35B-A3B, explicit anti-disposition prompting (\emph{P2}) produces \textbf{zero reduction in the disposition effect} ($\mathrm{DE}: +0.1183 \to +0.1181$, $p=0.9976$) while \textbf{tripling narrative framing vulnerability} ($+0.1320 \to +0.4200$, $3.2\times$) and driving slot-order flip instability from $0.3500$ to $0.5333$. Generic expected-value prompting (\emph{P1}) halves FOSD violations ($0.2092 \to 0.0988$, $p=0.0001$) but yields only a non-significant DE drop ($+0.0610$, $p=0.0912$) while likewise tripling narrative framing ($+0.3846$). By contrast, attaching 320\,KB Stream~1 steering alone is the only single intervention that significantly cuts DE ($+0.0433$, $p=0.0175$) without elevating narrative framing ($+0.1535$) or fluency cost ($\mathrm{PPL}=7.13$). Crucially, stacking Stream~1 steering on top of the failed \emph{P2} prompt immediately rescues it, cutting DE from $+0.1181$ to $+0.0453$ (paired $p=0.0220$ vs.\ \emph{P2}) while preserving \emph{P2}'s lower FOSD ($0.1285$, $p=0.0047$ vs.\ base); combining \emph{P1} with Stream~1 achieves the study's lowest FOSD ($0.0893$, $p=0.0001$) and lowest order-flip rate ($0.3167$).
+
+To test whether classic wording framing ($\delta_{\text{frm}}$) remained orthogonal in Section~\ref{sec:results} merely because $v_{\text{carbon}}$ was extracted from static lotteries, we construct $N=64$ strictly out-of-benchmark synthetic gain-versus-loss framing pairs (16 financial/operational scenarios $\times$ 2 frames $\times$ 2 slot orders) whose mean contrast cancels out both token-slot bias and generic risk preference, isolating pure linguistic framing susceptibility $v_{\text{framing}}$.\footnote{In gain frames, the framing-biased choice is the sure outcome; in loss frames, it is the risky gamble. Averaging gain and loss contrasts cancels pure risk-seeking ($+\text{Sure}-\text{Sure}=0$) while AB/BA ordering cancels letter bias.} Remarkably, $v_{\text{framing}}$ converges onto the exact same architectural hub as $v_{\text{carbon}}$: \textbf{83.8\% of its mid-network energy (L11--L25) lands in Stream~1} (vs.\ 82.3\% for $v_{\text{carbon}}$; mean L16--L30 cosine $+0.4334$; Figure~\ref{fig:cross_arch}c). Causally, $v_{\text{framing}}$ also monotonically steers OOD stock disposition effects ($\mathrm{DE}=+0.0286$ at $\beta=-1.0$, $p=0.0076$; $+0.2519$ at $\beta=+1.0$, $p=0.0079$), and joint 2D steering ($-0.50\,v_{\text{carbon}}^{(S_1)} - 0.50\,v_{\text{framing}}$) cuts DE to $+0.0321$ ($-72.9\%$, $p=0.0133$, $\mathrm{PPL}=7.17$). Yet OOD $\delta_{\text{frm}}$ remains statistically unresponsive to both 1D and 2D linear steering ($p > 0.07$), ruling out training-domain mismatch and proving that Stream~1 encodes a shared reference-dependent valuation axis while lexical framing invariance in Qwen4 does not reduce to a single mid-late linear direction.
+
+\subsection{Cross-Family Dense Replication (AllenAI OLMo-2-32B-Instruct)}
+To test whether our core laws generalize beyond a single vendor and sparse MoE architecture, we replicate the entire leak-free protocol—black-box prompting, 256-pair CAA steering sweep, and 2-epoch Behavioral LoRA sweep across all 11 $\alpha \in [-2.0, +2.0]$—on AllenAI's 64-layer fully dense transformer \textbf{OLMo-2-0325-32B-Instruct} (32.4B parameters, Apache~2.0, standard single-stream residual; Table~\ref{tab:cross_arch} Panel~B and Figure~\ref{fig:cross_arch}b).\footnote{LoRA adapts 448 standard dense attention and MLP projections ($0.415\%$ of parameters; train $W_1=0.0918$, val $W_1=0.0906$). CAA vectors are injected across 8 layers spanning 40\%--75\% depth ($\ell \in \{25,28,32,35,38,41,44,47\}$) in native BF16.} Three findings establish cross-architecture generality alongside a sharp architectural distinction:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+    \item \textbf{Universal Weight-Negation FOSD Collapse vs.\ Monotonic Steering:} Even on a standard dense transformer with no MoE router, negating Behavioral LoRA ($\alpha \le -1.0$) identically collapses strict dominance to \textbf{random chance ($\mathrm{FOSD} = 0.5028$--$0.5263$, $p=0.0001$)}. By contrast, residual-stream Activation Steering achieves \textbf{11/11 strictly monotonic bidirectional control (Spearman $\rho = 1.000$)} over OOD DE ($+0.0580$ at $-2.0$ to $+0.1389$ at $+2.0$, $p=0.0001$) with bounded FOSD ($0.416$--$0.462$) and stable perplexity ($12.19$--$14.39$). Weight-negation dominance collapse is therefore a universal weight-space failure mode, not an MoE routing artifact.
+    \item \textbf{Dense Coupling vs.\ Multi-Stream Disentanglement:} Unlike Qwen4's 4-stream Hyper-Connections, on single-stream dense OLMo-2-32B the exact same lottery-derived vector also exerts \textbf{11/11 strictly monotonic control ($\rho = 1.000$)} over OOD linguistic framing ($\delta_{\text{frm}}: +0.0609$ at $-2.0$ to $+0.2074$ at $+2.0$, $-53\%$ to $+59\%$, $p=0.0002$). Residual-stream topology thus governs whether valuation and framing heuristics share one coupled linear subspace (dense) or partially decouple (multi-stream Hyper-Connections).
+    \item \textbf{Static SFT Diversity Trap and Prompt Synergy Replicate:} Positive Behavioral LoRA ($\alpha=+1.0$) matches average human choices ($W_1 = 0.0796$, below the $0.0890$ human floor) while pushing 25-persona PC1 from $0.8929$ up to $0.9173$ ($0.9238$ at $+0.50$; note that because OLMo-2 starts with weak base FOSD of $0.4264$, positive Choices13k LoRA also improves its FOSD to $0.2036$). Meanwhile, \emph{P2} prompting cuts DE on OLMo-2 ($+0.0143$, $p=0.0001$) at the cost of higher narrative framing ($+0.3707$) and PC1 ($0.9236$), and adding steering (\emph{P2 $+$ Steer $-0.50$}) drives DE to exact zero ($+0.0002$, $p=0.0001$) while further reducing $\delta_{\text{frm}}$ ($0.0800$) and narrative spillover ($+0.3414$).
+\end{enumerate}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig5_cross_arch_and_prompts.pdf}
+    \caption{Prompt debiasing paradox, cross-family dense replication, and cross-corpus framing convergence. (a) On Qwen4-35B-A3B, explicit anti-bias prompting (P2) leaves DE unchanged ($0.118$, ns) while tripling narrative framing ($0.420$); 320\,KB Stream~1 steering cuts DE significantly ($0.043$, $*p=0.018$) without narrative spillover and rescues P2 ($\dagger p=0.022$ vs.\ P2). (b) On dense 64-layer OLMo-2-32B, steering controls both DE and $\delta_{\text{frm}}$ strictly monotonically ($\rho=1.000$) whereas LoRA negation identically collapses FOSD to chance ($0.526$). (c) Independent synthetic framing vectors converge onto Qwen4's Stream~1 ($83.8\%$ vs.\ $82.3\%$ mid-network energy).}
+    \label{fig:cross_arch}
+\end{figure*}
+
+\begin{table*}[t]
+\centering
+\caption{Head-to-head black-box prompting vs.\ white-box steering on Qwen4-35B-A3B (Panel~A) and cross-family dense replication on AllenAI OLMo-2-0325-32B-Instruct (Panel~B). Paired sign-flip permutation $p$-values ($10{,}000$ resamples) compare each condition against its matched unperturbed base ($\alpha=0$).}
+\label{tab:cross_arch}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l|ccccccc}
+\toprule
+\textbf{Model / Intervention} & $W_1\downarrow$ & DE ($p$ vs base) & $\delta_{\text{frm}}$ ($p$) & Nar & FOSD$\downarrow$ ($p$) & PC1 & PPL \\
+\midrule
+\multicolumn{8}{l}{\textit{Panel A: Sparse MoE Qwen4-35B-A3B (Prompting Paradox, Hybrid Synergy, and 2D Framing Steering)}} \\
+Base Prompt (P0, $\alpha=0$) & 0.2360 & $+0.1183$ (---) & $+0.0026$ (---) & $+0.1320$ & 0.2092 (---) & 0.6065 & 7.16 \\
+P1: Rational EV Prompt & 0.2338 & $+0.0610$ (0.0912) & $-0.0774$ (0.168) & $+0.3846$ & \textbf{0.0988} (0.0001) & 0.3294 & 7.16 \\
+P2: Anti-Disposition Prompt & 0.1974 & $+0.1181$ (0.9976) & $+0.0179$ (0.779) & \textbf{+0.4200} & 0.1483 (0.0399) & 0.3294 & 7.16 \\
+\textbf{Stream~1 Steering ($\alpha=-0.50$, 320\,KB)} & 0.2232 & \textbf{+0.0433} (\textbf{0.0175}) & $+0.0246$ (0.568) & $+0.1535$ & 0.2158 (0.6929) & 0.5976 & \textbf{7.13} \\
+P2 + Stream~1 ($\alpha=-0.50$)\textsuperscript{$\dagger$} & 0.2011 & \textbf{+0.0453} (0.251\textsuperscript{$\dagger$}) & $+0.0063$ (0.945) & $+0.4160$ & 0.1285 (0.0047) & 0.3584 & 7.13 \\
+P1 + Stream~1 ($\alpha=-0.50$) & 0.2305 & $+0.0703$ (0.1764) & $-0.1222$ (0.012) & $+0.2984$ & \textbf{0.0893} (0.0001) & 0.3584 & 7.13 \\
+2D Joint ($S_1\,-0.50 + v_{\text{frm}}\,-0.50$) & 0.1896 & \textbf{+0.0321} (\textbf{0.0133}) & $+0.0520$ (0.377) & \textbf{+0.0686} & 0.2294 (0.315) & --- & 7.17 \\
+\midrule
+\multicolumn{8}{l}{\textit{Panel B: Cross-Family Dense Replication — AllenAI OLMo-2-0325-32B-Instruct (64 Layers, Standard Residual)}} \\
+Base Prompt (P0, $\alpha=0$) & 0.1791 & $+0.0981$ (---) & $+0.1307$ (---) & $+0.3112$ & 0.4264 (---) & 0.8929 & 12.53 \\
+P1: Rational EV Prompt & 0.1672 & $+0.0737$ (0.0001) & $+0.1243$ (0.663) & $+0.1410$ & 0.3507 (0.0001) & 0.9236 & 12.53 \\
+P2: Anti-Disposition Prompt & 0.1782 & $+0.0143$ (0.0001) & $+0.0908$ (0.001) & $+0.3707$ & 0.4190 (0.078) & 0.9236 & 12.53 \\
+\textbf{P2 + Steering ($\alpha=-0.50$)} & 0.1754 & \textbf{+0.0002} (\textbf{0.0001}) & \textbf{+0.0800} (0.0003) & $+0.3414$ & 0.4251 (0.786) & 0.9294 & 12.37 \\
+Steering ($\alpha=-1.00$) & 0.1711 & $+0.0721$ (0.0001) & $+0.0900$ (0.0002) & $+0.2662$ & 0.4439 (0.037) & 0.9003 & \textbf{12.19} \\
+Steering ($\alpha=-2.00$) & 0.1724 & \textbf{+0.0580} (0.0001) & \textbf{+0.0609} (0.0002) & $+0.1835$ & 0.4616 (0.009) & 0.9090 & 13.44 \\
+Steering ($\alpha=+2.00$) & 0.2312 & $+0.1389$ (0.0001) & $+0.2074$ (0.0005) & $+0.3950$ & 0.4164 (0.516) & \textbf{0.8488} & 14.18 \\
+LoRA Negation ($\alpha=-1.50$) & 0.2072 & $-0.0002$ (0.0001) & $-0.0333$ (0.0009) & $+0.1279$ & \textbf{0.5263} (0.0001) & 0.9189 & 12.72 \\
+LoRA Positive ($\alpha=+1.00$) & \textbf{0.0796} & $+0.1488$ (0.0001) & $+0.2021$ (0.0004) & $+0.3132$ & 0.2036 (0.0001) & \textbf{0.9173} & 12.45 \\
+\bottomrule
+\multicolumn{8}{l}{\scriptsize \textsuperscript{$\dagger$}On Qwen4, P2 + Stream~1 reduces DE significantly relative to P2 alone ($+0.1181 \to +0.0453$, paired $p=0.0220$).}
+\end{tabular}%
+}
+\end{table*}

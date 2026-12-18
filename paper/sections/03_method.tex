@@ -1,5 +1,7 @@
-\section{Methodology}
+\section{Methodology and White-Box Control Architecture}
 \label{sec:method}
+
+Following the design-science research paradigm \citep{hevner2004design}, we instantiate our competence--state separation as a modular, open-source behavioral control artifact comprising three components: (i) a router-frozen MoE-safe Behavioral LoRA adapter, (ii) a lightweight residual-stream activation steering controller, and (iii) a closed-loop drawdown somatic state machine.
 
 \subsection{Base Model and MoE-Safe Behavioral LoRA}
 We study Qwen4-35B-A3B, a 40-layer hybrid-attention sparse MoE model with 55.98B total parameters and roughly 3B active parameters per token.\footnote{Specifically, \texttt{Qwen4MoeForConditionalGeneration} alternates 3 GatedDeltaNet linear-attention layers with 1 sparse full-attention layer (40 layers total), pairs 256 top-8 routed experts with 1 always-active shared expert per layer, includes a 20.5B Engram n-gram embedding table at layer~2, and uses 4-stream Hyper-Connections (\texttt{hc\_count}=4). All runs execute in native BF16 on a single 141GB H200 GPU to avoid quantization artifacts during negative weight scaling.}

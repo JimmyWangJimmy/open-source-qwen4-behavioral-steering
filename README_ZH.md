@@ -2,8 +2,8 @@
 
 **核心思想：权重管稳定能力，残差流管动态认知状态（Weights Store Competence, Residual Streams Carry State）**
 
-> **对应论文：** *Steering Financial Biases in LLMs: White-Box Evidence from Qwen4-35B-A3B*
-> **[English Documentation (README.md)](README.md)** ｜ **[论文全文 PDF (paper/main.pdf)](paper/main.pdf)** ｜ **[LaTeX 源码 (paper/main.tex)](paper/main.tex)**
+> **对应论文：** *Steering Financial Biases in LLMs: White-Box Evidence from Sparse MoE and Dense Models*
+> **[English Documentation (README.md)](README.md)** ｜ **[SSRN 预印本 (7838758)](https://ssrn.com/abstract=7838758)** ｜ **[论文全文 PDF (paper/main.pdf)](paper/main.pdf)** ｜ **[LaTeX 源码 (paper/main.tex)](paper/main.tex)**
 
 ---
 
