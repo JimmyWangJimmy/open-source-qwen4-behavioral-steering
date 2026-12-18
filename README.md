@@ -6,7 +6,7 @@
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-green.svg)](pyproject.toml)
 [![Base Model](https://img.shields.io/badge/Model-Qwen4--35B--A3B-purple.svg)](https://huggingface.co/Qwen/Qwen4-35B-A3B)
 
-> **[中文文档 (README_ZH.md)](README_ZH.md)** | **[Paper LaTeX Source (paper/main.tex)](paper/main.tex)**
+> **[中文文档 (README_ZH.md)](README_ZH.md)** | **[Paper PDF (paper/main.pdf)](paper/main.pdf)** | **[LaTeX Source (paper/main.tex)](paper/main.tex)**
 
 ---
 

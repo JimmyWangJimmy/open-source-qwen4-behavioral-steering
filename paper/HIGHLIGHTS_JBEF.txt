@@ -1,0 +1,5 @@
+- Residual-stream steering cuts LLM disposition bias by up to 73% without retraining.
+- LoRA weight negation collapses strict dominance (FOSD) to random chance (~0.52).
+- Static behavioral LoRA fits average humans (W1=0.082) but spikes persona collapse.
+- Steering Qwen4 Stream 1 alone (320 KB) cuts bias 63% (p=0.0175) with zero FOSD loss.
+- Closed-loop drawdown steering triggers robust flight-to-safety across 20 paths.

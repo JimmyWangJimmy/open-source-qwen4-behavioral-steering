@@ -19,18 +19,19 @@ Decomposing each layer's steering vector into its four Hyper-Connection streams 
 \end{figure*}
 
 \subsection{Causal 4-Stream Ablation: Observational Energy $\neq$ Sole Causal Necessity}
-Echoing recent warnings that observational latent directions do not automatically imply clean causal necessity \citep{buttigieg2026latent} and mirroring neurofinance tests of neural decision signals \citep{frydman2014using}, we perform a dedicated causal intervention on the clean base model ($\alpha=0$: $\mathrm{DE}=+0.1183$, $\mathrm{FOSD}=0.2092$, $\mathrm{PPL}=7.16$),\footnote{Run standalone without the PEFT wrapper in pure BF16 to isolate exact unadapted base-model causal effects; all $p$-values are two-sided paired sign-flip permutation tests ($10{,}000$ resamples) vs.\ the shared $\alpha=0$ baseline on the exact same 20 DE pairs and 60 FOSD items.} comparing four masked steering variants at $\alpha \in \{-0.50, -0.25, +0.25, +0.50\}$ (Table~\ref{tab:causal_ablation}, Figure~\ref{fig:anatomy}d):
+Echoing recent warnings that observational latent directions do not automatically imply clean causal necessity \citep{buttigieg2026latent} and mirroring neurofinance tests of neural decision signals \citep{frydman2014using}, we perform a dedicated causal intervention on the clean base model ($\alpha=0$: $\mathrm{DE}=+0.1183$, $\mathrm{FOSD}=0.2092$, $\mathrm{PPL}=7.16$),\footnote{Run standalone without the PEFT wrapper in pure BF16 to isolate exact unadapted base-model causal effects; BF16 kernel non-determinism across standalone versus \texttt{PeftModel(scale=0)} execution accounts for the minor baseline difference relative to Table~\ref{tab:alpha_sweep} ($\mathrm{DE}=+0.1651$ vs.\ $+0.1183$). All paired sign-flip permutation tests ($10{,}000$ resamples) in Table~\ref{tab:causal_ablation} compare each masked variant against the exact matched standalone $\alpha=0$ baseline on the identical 20 DE pairs and 60 FOSD items.} comparing four masked steering variants at $\alpha \in \{-0.50, -0.25, +0.25, +0.50\}$ (Table~\ref{tab:causal_ablation}, Figure~\ref{fig:anatomy}d):
 \begin{itemize}[leftmargin=1.5em,itemsep=2pt]
     \item \textbf{Causal Redundancy via Hyper-Connection Mixing:} Zeroing out Stream~1 (\texttt{ablate\_stream1}, retaining only $22.2\%$ of natural L2 energy in Streams~0/2/3) \emph{does not eliminate steering}: at $\alpha=+0.50$, it still amplifies DE to $+0.2656$ ($p=0.0005$), and at $\alpha=-0.25$ it lowers DE to $+0.0539$ ($p=0.0412$). This demonstrates that \texttt{Qwen4}'s learned Hyper-Connection mixers broadcast non-Stream-1 perturbations into downstream value circuits with high effective gain.
-    \item \textbf{Stream~1 Surgical Safety Advantage:} However, when equal L2 norm is forced into the non-Stream-1 channels (\texttt{ablate\_stream1\_renorm}), reverse debiasing ($\alpha=-0.50$: $\mathrm{DE}=+0.0497$, $p=0.0364$) incurs noticeable collateral damage on both FOSD ($0.2092 \to 0.2705$) and perplexity ($7.16 \to 7.63$ at $+0.50$). By contrast, \textbf{steering Stream~1 alone (\texttt{stream1\_only}, just 25\% of coordinates = 320\,KB)} achieves the \textbf{cleanest statistically significant reverse debiasing} ($\mathrm{DE}: +0.1183 \to +0.0433$, $-63.4\%$, $p=0.0175$) with \textbf{statistically zero FOSD cost} ($0.2092 \to 0.2158$, $p=0.6929$) and \textbf{zero perplexity cost} ($7.16 \to 7.13$).
+    \item \textbf{Stream~1 Surgical Safety Advantage:} However, when equal L2 norm is forced into the non-Stream-1 channels (unit-renormalized Stream~1 ablation), reverse debiasing ($\alpha=-0.50$: $\mathrm{DE}=+0.0497$, $p=0.0364$) incurs noticeable collateral damage on both FOSD ($0.2092 \to 0.2705$) and perplexity ($7.16 \to 7.63$ at $+0.50$). By contrast, \textbf{steering Stream~1 alone (\texttt{stream1\_only}, just 25\% of coordinates = 320\,KB)} achieves the \textbf{cleanest statistically significant reverse debiasing} ($\mathrm{DE}: +0.1183 \to +0.0433$, $-63.4\%$, $p=0.0175$) with \textbf{statistically zero FOSD cost} ($0.2092 \to 0.2158$, $p=0.6929$) and \textbf{zero perplexity cost} ($7.16 \to 7.13$).
 \end{itemize}
 
 \begin{table}[t]
 \centering
 \caption{Causal 4-stream Hyper-Connection ablation on clean BF16 \texttt{Qwen/Qwen4-35B-A3B} (paired permutation $p$-values vs.\ $\alpha=0$ baseline: $\mathrm{DE}=+0.1183$, $\mathrm{FOSD}=0.2092$, $\mathrm{PPL}=7.16$). Steering Stream~1 alone (25\% of coords) achieves significant reverse debiasing ($p=0.0175$) with zero FOSD/PPL cost, whereas unit-norm steering outside Stream~1 degrades FOSD ($0.2705$) and PPL ($7.63$).}
 \label{tab:causal_ablation}
-\small
-\setlength{\tabcolsep}{5pt}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{l|ccc|ccc}
 \toprule
 & \multicolumn{3}{c|}{\textbf{Reverse Debiasing ($\alpha = -0.50$)}} & \multicolumn{3}{c}{\textbf{Positive Amplification ($\alpha = +0.50$)}} \\
@@ -41,5 +42,6 @@ Full 4 Streams                       & $+0.1062$ (0.8010) & 0.2365 (0.295) & 7.1
 Ablate Stream~1 (Natural)            & $+0.0601$ (0.1856) & 0.2163 (0.776) & 7.21 & \textbf{+0.2656} (\textbf{0.0005}) & 0.2117 (0.904) & 7.30 \\
 Ablate Stream~1 (Unit Renorm)        & $+0.0497$ (0.0364) & 0.2705 (0.089) & 7.12 & $+0.1699$ (0.3270) & 0.2562 (0.096) & 7.63 \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}

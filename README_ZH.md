@@ -2,7 +2,7 @@
 
 **核心思想：权重管稳定能力，残差流管动态认知状态（Weights Store Competence, Residual Streams Carry State）**
 
-> **[English Documentation (README.md)](README.md)** ｜ **[对应论文 LaTeX 源码 (paper/main.tex)](paper/main.tex)**
+> **[English Documentation (README.md)](README.md)** ｜ **[论文全文 PDF (paper/main.pdf)](paper/main.pdf)** ｜ **[LaTeX 源码 (paper/main.tex)](paper/main.tex)**
 
 ---
 
