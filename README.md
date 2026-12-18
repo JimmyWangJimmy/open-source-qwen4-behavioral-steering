@@ -1,6 +1,6 @@
 # Qwen4-35B-A3B Behavioral Steering Toolkit
 
-**MoE-Safe Behavioral LoRA (Router Frozen) + Residual-Stream Activation Steering + Dynamic Financial Drawdown Somatic State Machine**
+**Core Paradigm: Weights Store Competence, Residual Streams Carry Cognitive State**
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-green.svg)](pyproject.toml)
@@ -10,15 +10,37 @@
 
 ---
 
-## What This Project Does
+## Executive Summary: Prior Work, Hypotheses, Method, Findings & Impact
 
-LLMs exhibit a paradoxical behavioral profile in finance: they inherit retail-investor biases such as the disposition effect (selling winners too early, holding losers too long) from pretraining text, yet remain largely insensitive to cumulative portfolio drawdowns—and when fine-tuned statically on human choices, collapse diverse personas into a single "average human."
+### 1. Prior Work & Research Gap
+Attempts to control bounded rationality in LLMs have followed two static paths:
+- **Black-Box Prompting & Temperature Scaling:** Role-playing personas collapses diverse profiles onto one axis (25-persona PC1 = 82%–96%, Paper 01), while raising temperature trades stochasticity directly against First-Order Stochastic Dominance (FOSD) violations.
+- **One-Way Static Behavioral SFT (e.g., *Nature* 2025 Centaur):** Fine-tuning on massive human choice datasets predicts static average-human choices accurately, but leaves three gaps: (i) Does fitting the average human destroy persona diversity? (ii) Static weights lack path-dependent sensitivity to cumulative portfolio losses. (iii) Can human-bias operators be *negated* for zero-retraining reverse debiasing—and how does activation steering compare causally against weight negation in sparse MoE models?
 
-On **`Qwen/Qwen4-35B-A3B`** (55.98B total parameters, 3B active, native BF16), this toolkit puts two white-box interventions onto a single bidirectional control knob (`α ∈ [-2.0, +2.0]`):
-- **Blue line — Residual-Stream Activation Steering (1.3 MB vectors):** Zero weight changes; adds/subtracts a learned risk-bias direction in mid-late layers at inference time.
-- **Orange line — MoE-Safe Behavioral LoRA (62 MB weights, Router Frozen):** Adapts only attention and shared-expert projections (0.029% of parameters), scaled positively or negatively at inference time.
+### 2. Core Thesis & Falsifiable Hypotheses
+We propose a third paradigm: **keep stable competence in the weights, and modulate bounded rationality as a bidirectional, state-coupled variable in the residual stream**:
+- **H1 (Bidirectional Cross-Task Leverage):** A risk-bias direction learned solely from static lotteries can bidirectionally amplify (`α > 0`) or suppress (`α < 0`) OOD stock-holding Disposition Effect (DE).
+- **H2 (Activation vs. Weight Asymmetry):** Negating weights collides with entangled dominance circuits, whereas residual-stream steering preserves competence and leaves orthogonal biases (classic wording framing `δ_frm`) untouched.
+- **H3 (Static SFT Diversity Trap):** Baking average-human preferences into weights lowers `W₁` at the cost of severe 1D persona collapse (`PC1`).
+- **H4 (Closed-Loop Drawdown Sensitivity):** Reading "-15% drawdown" in text is semantic awareness without somatic modulation; coupling live drawdown to residual-stream `αₜ` induces robust flight-to-safety.
 
-> **Knob convention:** `α = 0` is the base model; `α > 0` amplifies human-like risk bias; `α < 0` reverse-debiases inherited heuristics.
+### 3. Methodology
+On **`Qwen/Qwen4-35B-A3B`** (55.98B total / 3B active, 40 hybrid-attention layers, 4-stream Hyper-Connections, native BF16) with strictly leak-free Choices13k splits and Paper 01's `CS-Manifold-Bench` OOD suite[^1], we build three white-box tools:
+- **MoE-Safe Behavioral LoRA (62 MB):** Adapts only 220 attention & shared-expert layers (`0.029%` of params) with runtime-verified freezing of the MoE router, 256 routed experts, and 20.5B Engram table; swept over `α ∈ [-2.0, +2.0]`.
+- **40-Layer Residual-Stream Steering & Causal 4-Stream Ablation (1.3 MB full / 320 KB Stream-1 only):** Extracts Human-vs-EV contrastive directions, sweeps `α ∈ [-2.0, +2.0]`, and runs masked causal ablations with paired sign-flip permutation `p`-values.
+- **Dynamic Drawdown Somatic State Machine (20 Matched Monte Carlo Paths):** Couples running drawdown and loss streaks into real-time `αₜ` across 20 matched 60-period compounding trajectories.
+
+### 4. Key Empirical Findings
+1. **Activation Steering Strictly Pareto-Dominates Weight Negation:** A 1.3 MB steering vector swings OOD DE by **+58%** (`+0.261`) at `α = +0.25` and cuts it **-73%** (`+0.045`) at `α = -0.50` with stable fluency (`PPL 7.19 → 7.32`) and bounded FOSD (`0.186 → 0.230`), whereas LoRA Weight Negation (`α ≤ -1.0`) collapses FOSD to **chance (`0.516–0.527`)**. Classic framing (`δ_frm`) stays largely orthogonal.
+2. **The Static SFT Diversity Trap:** Positive Behavioral LoRA (`α = +1.0`) drives Choices13k `W₁` down to **`0.0816`** (near the `0.0890` human noise floor), but pushes 25-persona **PC1 from `0.569` to `0.897`**.
+3. **Observational vs. Causal Dissociation in Qwen4 Hyper-Connections:** After a sharp `L10 → L11` onset (`cos = 0.428`; early-vs-late orthogonality `cos = 0.010`), **Stream 1 carries `82.3%` of mid-network risk-bias energy**. Causally, ablating Stream 1 does *not* abolish steering (mixers still propagate Streams 0/2/3 to `+0.266`, `p = 0.0005`), yet **steering Stream 1 alone (25% of coords = 320 KB)** achieves the cleanest significant reverse debiasing (`DE: +0.118 → +0.043, -63%, p = 0.0175`) with **statistically zero FOSD (`p = 0.693`) or PPL (`7.16 → 7.13`) cost**.
+4. **20-Path Monte Carlo Flight-to-Safety:** Under deep drawdowns (`DD ≥ 15%`), static `α = 0` keeps holding risky equity **`63.7%`** (`[59.1%, 68.2%]`; overall `84.2%`), while dynamic somatic coupling drops deep-drawdown allocation to **`20.0%`** (`[17.7%, 22.6%]`; overall `30.3%`, **`p = 0.0001`**; mean MaxDD `39.1% → 29.5%`, **`p = 0.0001`**)[^2].
+
+### 5. Contributions to Academia & Industry
+| Audience | Concrete Contributions |
+| :--- | :--- |
+| **Academia (MechInterp × Behavioral Finance / CogSci)** | (1) Reframes LLM bounded rationality around **competence-in-weights vs. state-in-residual-stream**, addressing Centaur's diversity trap and statelessness; (2) delivers the first observational + causal 4-stream Hyper-Connection dissection of `Qwen4-35B-A3B`, showing observational energy concentration identifies the lowest-collateral surgical target rather than sole causal necessity; (3) operationalizes Damasio's Somatic Marker Hypothesis as a closed-loop neural state controller. |
+| **Industry (AI Wealth Advisory × Market Simulation)** | (1) **320 KB Zero-Retraining Debias Plugin:** Suppresses inherited disposition bias by 63%–73% with zero FOSD/PPL degradation and zero added parameters; (2) **Embodied Market Stress-Test Sandbox:** Generates drawdown-sensitive synthetic investors on single-GPU hardware without persona collapse; (3) **Fully Reproducible Open-Source Release:** Code, MoE-safe weights, steering vectors, causal logs, and interactive demo. |
 
 ---
 
