@@ -6,6 +6,7 @@
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-green.svg)](pyproject.toml)
 [![Base Model](https://img.shields.io/badge/Model-Qwen4--35B--A3B-purple.svg)](https://huggingface.co/Qwen/Qwen4-35B-A3B)
 
+> **Paper:** *Steering Financial Biases in LLMs: White-Box Evidence from Qwen4-35B-A3B*
 > **[中文文档 (README_ZH.md)](README_ZH.md)** | **[Paper PDF (paper/main.pdf)](paper/main.pdf)** | **[LaTeX Source (paper/main.tex)](paper/main.tex)**
 
 ---
@@ -138,7 +139,7 @@ pytest -v tests/test_core_pipeline.py
 
 [^1]: **Zero-Leakage Split & Evaluation:** Training uses clean two-outcome Choices13k lotteries (`Feedback=False`, `Amb=False`, `LotShapeB=0`, `n >= 10`) after excluding all 240 problem IDs from Paper 01's `CS-Manifold-Bench` (`train=659` / 1,318 order-balanced examples, `val=68`, `id_test=72`). Evaluation extracts exact single-token `A`/`B` log-probabilities via `tokenizer-compat` with `reasoning_effort="off"`.
 
-[^2]: **Behavioral Distinction:** Figure 3 models *portfolio-level drawdown-induced flight-to-safety* (Barberis, Huang & Santos, 2001) on a single realized return path (including cash-trap hysteresis after peak drawdown), which is conceptually distinct from single-stock disposition-effect holding of losers (evaluated separately in Figure 1b).
+[^2]: **Behavioral Distinction:** Figure 3 models *portfolio-level drawdown-induced flight-to-safety* (Barberis, Huang & Santos, 2001) across 20 matched 60-period Monte Carlo return paths (including cash-trap hysteresis after deep drawdowns), which is conceptually distinct from single-stock disposition-effect holding of losers (evaluated separately in Figure 1b).
 
 - **MoE-Safe Behavioral LoRA** (`r=16, lora_alpha=32`, 220 attention & shared-expert layers = 0.029% of params; router, 256 routed experts, Engram PLE, vision, and MTP strictly frozen):
 

@@ -2,6 +2,7 @@
 
 **核心思想：权重管稳定能力，残差流管动态认知状态（Weights Store Competence, Residual Streams Carry State）**
 
+> **对应论文：** *Steering Financial Biases in LLMs: White-Box Evidence from Qwen4-35B-A3B*
 > **[English Documentation (README.md)](README.md)** ｜ **[论文全文 PDF (paper/main.pdf)](paper/main.pdf)** ｜ **[LaTeX 源码 (paper/main.tex)](paper/main.tex)**
 
 ---
@@ -160,7 +161,7 @@ pytest -v tests/test_core_pipeline.py
 
 [^1]: **零泄漏切分与评测协议**：训练集取自 Choices13k 无反馈、非模糊两结果彩票（`n >= 10`），显式剔除 Paper 01 `CS-Manifold-Bench` 全部 240 道评测题后按 SHA-256 哈希切分为 `train=659`（A/B 顺序平衡后 1,318 样本）、`val=68`、`id_test=72`。推理采用 `tokenizer-compat` 并设置 `reasoning_effort="off"`，通过单 Token `A`/`B` 精确对数概率提取消除采样噪声。
 
-[^2]: **行为机制界定**：图 3 的 60 期沙盘刻画的是**账户级连续回撤下的风险厌恶飙升与恐慌逃向现金（Drawdown-Induced Flight-to-Safety，Barberis-Huang-Santos 2001）**，并在当前单条随机路径下表现出躲进低息现金后的持续滞后效应；这与个股浮亏死扛不卖的“处置效应”分属不同行为机制（后者已在图 1(b) 的静态金融题中单独验证）。
+[^2]: **行为机制界定**：图 3 的 60 期沙盘刻画的是**账户级连续回撤下的风险厌恶飙升与恐慌逃向现金（Drawdown-Induced Flight-to-Safety，Barberis-Huang-Santos 2001）**，在 20 条匹配的独立蒙特卡洛路径上系统性地表现出深回撤后的避险滞后效应；这与个股浮亏死扛不卖的“处置效应”分属不同行为机制（后者已在图 1(b) 的静态金融题中单独验证）。
 
 ### 核心公式附录（供论文复现参考）
 
