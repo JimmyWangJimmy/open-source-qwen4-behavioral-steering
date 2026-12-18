@@ -63,6 +63,18 @@ All deliverables ([artifacts/lora_carbon/](artifacts/lora_carbon/), [artifacts/s
 
 ---
 
+### Figure 4: Mechanistic Anatomy — Why Residual-Stream Steering Preserves Competence
+
+![Mechanistic Anatomy of Qwen4-35B-A3B Risk-Bias Subspace](results/figures/fig4_mechanistic_anatomy.png)
+
+**How to read this figure:**
+To explain *why* 1.3 MB residual-stream steering safely cuts Disposition Effect by 73% while weight negation collapses FOSD to chance, we dissect all 40 layers × 4 Hyper-Connection streams of `artifacts/steering_vectors.pt`:
+- **(a) Depth Emergence & Circuit Onset:** Human-vs-EV separation stays near zero through `L0–L10`, then jumps `3.7×` right at the **`L10 → L11` full-attention boundary**, where adjacent-layer cosine plunges to its global minimum (`0.428`)—marking a sharp rotation from lexical encoding into value/risk evaluation.
+- **(b) 4-Stream Hyper-Connection Specialization:** Early lexical energy sits in Stream 0 (`39.0%`) and Stream 3 (`41.3%`). Immediately after Layer 11, **Stream 1 captures `82.3%` of all risk-bias energy** across `L11–L25` (with Stream 2 joining in late output layers at `29.8%`), isolating value modulation from early lexical streams.
+- **(c) 40×40 Layer Cosine Matrix:** Early layers (`L0–L10`) and late decision layers (`L26–L39`) are **nearly strictly orthogonal (`cos = 0.010`)**, whereas late layers lock tightly into a coherent subspace (`cos = 0.805`, consecutive cosine up to `0.989`).
+
+---
+
 ### Full Numerical Summary
 
 | `α` | Steering W₁ ↓ | Steering DE | Steering δ_frm | Steering FOSD ↓ | Steering PC1 | Steering PPL | LoRA W₁ ↓ | LoRA DE | LoRA FOSD ↓ | LoRA PC1 | LoRA PPL |

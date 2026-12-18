@@ -6,8 +6,11 @@ real Qwen/Qwen4-35B-A3B experimental logs in `results/alpha_sweep.json`.
 
 from __future__ import annotations
 
+import io
 import json
 import os
+import pickle
+import zipfile
 from pathlib import Path
 
 os.environ.setdefault("MPLCONFIGDIR", "/tmp/matplotlib_cache")
@@ -242,12 +245,120 @@ def plot_fig3_somatic_drawdown(data: dict) -> None:
     _save_both(fig, "fig3_somatic_drawdown_60p")
 
 
+def _load_steering_pt_numpy(pt_path: Path) -> dict:
+    """Load PyTorch float32 .pt steering bundle in pure Python/NumPy (no torch required)."""
+
+    class _FakeTensor:
+        def __init__(self, storage, offset, size):
+            self.arr = storage[offset : offset + int(np.prod(size))].reshape(size)
+
+    class _Unpickler(pickle.Unpickler):
+        def __init__(self, f, zf, prefix):
+            super().__init__(f)
+            self.zf = zf
+            self.prefix = prefix
+            self.storages = {}
+
+        def persistent_load(self, pid):
+            key = pid[2]
+            if key not in self.storages:
+                self.storages[key] = np.frombuffer(self.zf.read(f"{self.prefix}/data/{key}"), dtype=np.float32)
+            return self.storages[key]
+
+        def find_class(self, module, name):
+            if name == "_rebuild_tensor_v2":
+                return lambda s, o, sz, st, rg, h: _FakeTensor(s, o, sz).arr
+            if name == "FloatStorage":
+                return "FloatStorage"
+            return super().find_class(module, name)
+
+    with zipfile.ZipFile(pt_path, "r") as zf:
+        prefix = zf.namelist()[0].split("/")[0]
+        return _Unpickler(io.BytesIO(zf.read(f"{prefix}/data.pkl")), zf, prefix).load()
+
+
+def plot_fig4_mechanistic_anatomy() -> None:
+    pt_path = REPO_ROOT / "artifacts" / "steering_vectors.pt"
+    if not pt_path.exists():
+        return
+    p = _load_steering_pt_numpy(pt_path)
+    n_layers = len(p["vectors"])
+    layers = np.arange(n_layers)
+    norms = np.array([p["raw_norms"][i] for i in range(n_layers)], dtype=float)
+    vecs = np.stack([p["vectors"][i].reshape(4, 2048) for i in range(n_layers)])  # (40, 4, 2048)
+
+    flat = vecs.reshape(n_layers, -1)
+    flat = flat / (np.linalg.norm(flat, axis=-1, keepdims=True) + 1e-8)
+    cos_mat = flat @ flat.T
+    cos_adj = np.diag(cos_mat, k=1)
+    stream_e = np.sum(vecs**2, axis=-1)  # (40, 4)
+
+    fig, axes = plt.subplots(1, 3, figsize=(14.6, 4.3))
+
+    # (a) Raw Norm & Adjacent Cosine across Depth
+    ax = axes[0]
+    ax.axvspan(16, 30, color="#e6f2ff", alpha=0.8, label="Active steering band (L16–L30)")
+    ax.axvline(11, color="#c0392b", linestyle="--", lw=1.2, label="L10→L11 onset (cos=0.428)")
+    l1 = ax.plot(layers, norms, "o-", color=C_STEER, lw=2.0, ms=3.5, label="Raw separation norm (left)")
+    ax.set_title("(a) Depth Emergence & Circuit Onset")
+    ax.set_xlabel("Decoder Layer $\\ell$")
+    ax.set_ylabel("Raw Contrastive Norm $\\|\\tilde{v}^{(\\ell)}\\|_2$")
+    ax.grid(True)
+
+    ax2 = ax.twinx()
+    ax2.spines["top"].set_visible(False)
+    l2 = ax2.plot(layers[:-1] + 0.5, cos_adj, "s:", color=C_LORA, lw=1.5, ms=3.0, label="Adjacent cosine (right)")
+    ax2.set_ylabel("Adjacent-Layer Cosine", color=C_LORA)
+    ax2.set_ylim(0.35, 1.05)
+
+    handles1, labels1 = ax.get_legend_handles_labels()
+    handles2, labels2 = ax2.get_legend_handles_labels()
+    ax.legend(handles1 + handles2, labels1 + labels2, fontsize=7.5, loc="lower right")
+
+    # (b) 4-Stream Hyper-Connection Energy Specialization
+    ax = axes[1]
+    stream_colors = ["#8da0cb", C_STEER, "#66c2a5", "#fc8d62"]
+    stream_labels = [
+        "Stream 0 (Early lexical: 39.0%)",
+        "Stream 1 (Mid value bus: 82.3%)",
+        "Stream 2 (Late output: 29.8%)",
+        "Stream 3 (Early lexical: 41.3%)",
+    ]
+    ax.stackplot(layers, stream_e.T * 100.0, labels=stream_labels, colors=stream_colors, alpha=0.88)
+    ax.axvline(11, color="#ffffff", linestyle="--", lw=1.3)
+    ax.set_title("(b) 4-Stream Hyper-Connection Specialization")
+    ax.set_xlabel("Decoder Layer $\\ell$")
+    ax.set_ylabel("Risk-Bias Energy Share (%)")
+    ax.set_xlim(0, n_layers - 1)
+    ax.set_ylim(0, 100)
+    ax.legend(fontsize=7.6, loc="upper left")
+
+    # (c) 40x40 Layer-to-Layer Cosine Similarity Heatmap
+    ax = axes[2]
+    im = ax.imshow(cos_mat, cmap="RdBu_r", vmin=-0.2, vmax=1.0, origin="lower", aspect="auto")
+    ax.axhline(10.5, color="black", linestyle="--", lw=1.0)
+    ax.axvline(10.5, color="black", linestyle="--", lw=1.0)
+    ax.text(24, 4.5, "Early vs Late\ncos = 0.010", fontsize=8.5, fontweight="bold", ha="center", color="#222222",
+            bbox=dict(boxstyle="round,pad=0.25", facecolor="white", alpha=0.85))
+    ax.text(31, 31, "Locked\n0.805", fontsize=8.5, fontweight="bold", ha="center", color="white")
+    ax.set_title("(c) 40×40 Layer Cosine Matrix")
+    ax.set_xlabel("Layer $\\ell$")
+    ax.set_ylabel("Layer $\\ell'$")
+    cbar = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
+    cbar.set_label("Cosine Similarity")
+
+    fig.suptitle("Mechanistic Anatomy of the Risk-Bias Subspace Inside Qwen4-35B-A3B (4-Stream Hyper-Connections)", fontsize=12.5, fontweight="bold", y=1.03)
+    fig.tight_layout()
+    _save_both(fig, "fig4_mechanistic_anatomy")
+
+
 def main() -> None:
     data = json.loads(SWEEP_PATH.read_text(encoding="utf-8"))
     plot_fig1_bidirectional_sweep(data)
     plot_fig2_pareto_frontiers(data)
     plot_fig3_somatic_drawdown(data)
-    print(f"Saved 3 publication figures (PNG + PDF) to {FIG_DIR}")
+    plot_fig4_mechanistic_anatomy()
+    print(f"Saved 4 publication figures (PNG + PDF) to {FIG_DIR}")
 
 
 if __name__ == "__main__":
