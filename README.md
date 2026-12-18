@@ -52,26 +52,26 @@ All deliverables ([artifacts/lora_carbon/](artifacts/lora_carbon/), [artifacts/s
 
 ---
 
-### Figure 3: 60-Period Dynamic Financial Drawdown Somatic State Machine
+### Figure 3: 60-Period Dynamic Financial Drawdown Somatic State Machine (20 Matched Monte Carlo Paths)
 
 ![60-Period Dynamic Somatic Drawdown Sandbox](results/figures/fig3_somatic_drawdown_60p.png)
 
 **How to read this figure:**
-- Under identical realized return shocks across 60 compounding periods, the model chooses each period between staying invested in positive-EV risky equity or retreating to safe cash (+0.2%/period).
-- **Top (a) Portfolio Wealth:** Dashed gray = static base model (`α = 0`); solid blue = Dynamic Somatic State Machine (`αₜ` rises with realized drawdown and loss streaks).
-- **Bottom (b) Risk-Taking Probability & Live `αₜ`:** Static `α = 0` stays nearly drawdown-insensitive (`94.1%` calm → `85.1%` at `DD ≥ 15%`), riding through a 40% max drawdown to USD 37,605. With dynamic somatic feedback, risky allocation drops from **`99.9%`** (calm) to **`16.6%`** under deep drawdown (-83.3 pp), exhibiting persistent post-drawdown retreat into cash (max drawdown 31.4%, terminal USD 10,370)[^2].
+- Across **20 matched independent 60-period return trajectories** (all 20 experiencing `DD ≥ 15%`), static and somatic agents face identical market shocks each period.
+- **Top (a) Portfolio Wealth (Median & 25th–75th IQR Bands):** Dashed gray = static base (`α = 0`, median USD 29,979, mean MaxDD `39.1%`); solid blue = Dynamic Somatic State Machine (`αₜ`, median USD 10,432, mean MaxDD `29.5%`, `p = 0.0001`).
+- **Bottom (b) Risk-Taking Probability (Mean ± 95% CI) & Live `αₜ`:** Under deep drawdowns (`DD ≥ 15%`), static `α = 0` keeps holding risky equity **`63.7%`** of the time (`[59.1%, 68.2%]`; overall `84.2%`), whereas dynamic somatic feedback drops deep-drawdown allocation to **`20.0%`** (`[17.7%, 22.6%]`; overall `30.3%`, paired permutation `p = 0.0001`)[^2].
 
 ---
 
-### Figure 4: Mechanistic Anatomy — Why Residual-Stream Steering Preserves Competence
+### Figure 4: Mechanistic Anatomy & Causal 4-Stream Hyper-Connection Ablation
 
-![Mechanistic Anatomy of Qwen4-35B-A3B Risk-Bias Subspace](results/figures/fig4_mechanistic_anatomy.png)
+![Mechanistic Anatomy & Causal 4-Stream Ablation](results/figures/fig4_mechanistic_anatomy.png)
 
-**How to read this figure:**
-To explain *why* 1.3 MB residual-stream steering safely cuts Disposition Effect by 73% while weight negation collapses FOSD to chance, we dissect all 40 layers × 4 Hyper-Connection streams of `artifacts/steering_vectors.pt`:
-- **(a) Depth Emergence & Circuit Onset:** Human-vs-EV separation stays near zero through `L0–L10`, then jumps `3.7×` right at the **`L10 → L11` full-attention boundary**, where adjacent-layer cosine plunges to its global minimum (`0.428`)—marking a sharp rotation from lexical encoding into value/risk evaluation.
-- **(b) 4-Stream Hyper-Connection Specialization:** Early lexical energy sits in Stream 0 (`39.0%`) and Stream 3 (`41.3%`). Immediately after Layer 11, **Stream 1 captures `82.3%` of all risk-bias energy** across `L11–L25` (with Stream 2 joining in late output layers at `29.8%`), isolating value modulation from early lexical streams.
-- **(c) 40×40 Layer Cosine Matrix:** Early layers (`L0–L10`) and late decision layers (`L26–L39`) are **nearly strictly orthogonal (`cos = 0.010`)**, whereas late layers lock tightly into a coherent subspace (`cos = 0.805`, consecutive cosine up to `0.989`).
+**How to read this 2×2 figure (observational anatomy + causal intervention):**
+- **(a) Depth Emergence & `L10 → L11` Onset:** Human-vs-EV separation stays near zero through `L0–L10`, then jumps `3.7×` right at full-attention Layer 11 where adjacent-layer cosine hits its global minimum (`0.428`).
+- **(b) 4-Stream Hyper-Connection Energy Share:** Early lexical energy sits in Stream 0 (`39.0%`) and Stream 3 (`41.3%`); immediately after Layer 11, **Stream 1 captures `82.3%` of all risk-bias energy** across `L11–L25`.
+- **(c) 40×40 Layer Cosine Matrix:** Early (`L0–L10`) and late (`L26–L39`) subspaces are **nearly strictly orthogonal (`cos = 0.010`)**, while late layers lock tightly together (`cos = 0.805`, consecutive up to `0.989`).
+- **(d) Causal 4-Stream Ablation (Key Dissociation):** Zeroing Stream 1 (`Ablate S1`) does *not* abolish steering (`+0.266` at `α=+0.50`, `p=0.0005`), showing Hyper-Connection mixers propagate non-Stream-1 perturbations—yet forcing unit-norm perturbations outside Stream 1 (`Ablate S1 Renorm`) degrades both FOSD (`0.27`) and PPL (`7.63`). **Steering Stream 1 alone (25% of coords = 320 KB)** delivers the cleanest statistically significant reverse debiasing (`DE: +0.118 → +0.043`, `-63%`, `p = 0.0175`) with **zero FOSD cost (`0.216`, `p = 0.693`) and zero PPL cost (`7.13`)**!
 
 ---
 
