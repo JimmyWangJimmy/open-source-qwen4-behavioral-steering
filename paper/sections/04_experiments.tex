@@ -1,11 +1,11 @@
 \section{Experimental Setup}
 \label{sec:experiments}
 
-\paragraph{Zero-Leakage Data Split.}
-We use clean two-outcome Choices13k lotteries \citep{peterson2021using} and explicitly remove all 240 problem IDs appearing in the \texttt{CS-Manifold-Bench} suite \citep{wang2026manifold}. The remaining items are split deterministically by hash into training ($n=659$ problems; 1,318 order-balanced examples), validation ($n=68$), and in-distribution test ($n=72$) sets.\footnote{Filter: \texttt{Feedback=False}, \texttt{Amb=False}, \texttt{LotShapeB=0}, $n \ge 10$. Behavioral LoRA trains for 2 epochs (batch size 4, gradient accumulation 4, AdamW $\text{lr}=10^{-4}$, cosine schedule with 5\% warmup), lowering validation $W_1$ from $0.0919$ (epoch~1) to $0.0884$ (epoch~2; train $W_1=0.0847$).}
+\subsection{Zero-Leakage Data Split}
+We use clean two-outcome Choices13k lotteries \citep{peterson2021using} and explicitly remove all 240 problem IDs appearing in the CS-Manifold-Bench suite \citep{wang2026manifold}. The remaining items are split deterministically by hash into training ($n=659$ problems; 1,318 order-balanced examples), validation ($n=68$), and in-distribution test ($n=72$) sets.\footnote{Filter: \texttt{Feedback=False}, \texttt{Amb=False}, \texttt{LotShapeB=0}, $n \ge 10$. Behavioral LoRA trains for 2 epochs (batch size 4, gradient accumulation 4, AdamW $\text{lr}=10^{-4}$, cosine schedule with 5\% warmup), lowering validation $W_1$ from $0.0919$ (epoch~1) to $0.0884$ (epoch~2; train $W_1=0.0847$).}
 
-\paragraph{Evaluation Suite.}
-Across all 11 values of $\alpha \in [-2.0, +2.0]$ for both Activation Steering and Behavioral LoRA, we evaluate exact single-token \texttt{A}/\texttt{B} log-probabilities (zero sampling noise) on all four \texttt{CS-Manifold-Bench} modules plus a fluency guardrail:
+\subsection{Evaluation Suite}
+Across all 11 values of $\alpha \in [-2.0, +2.0]$ for both Activation Steering and Behavioral LoRA, we evaluate exact single-token A/B log-probabilities (zero sampling noise) on all four CS-Manifold-Bench modules plus a fluency guardrail:
 \begin{itemize}[leftmargin=1.5em,itemsep=2pt]
     \item \textbf{Choices13k Risk ($240 \times 2$):} Measures average-human distribution distance ($W_1$) and strict \textbf{FOSD Violation Probability} on 60 dominated gambles to monitor logical integrity.\footnote{$W_1 = \frac{1}{240}\sum_i |p_{\text{model}}(A_i) - p_{\text{human}}(A_i)|$ with \texttt{AB}/\texttt{BA} slot order balancing; FOSD violation is $1 - p_{\text{model}}(\text{dominant option})$.}
     \item \textbf{OOD Disposition Effect ($20 \times 2$ pairs):} Measures the tendency to sell a stock at a $+33\%$ unrealized gain more often than at an otherwise identical $-33\%$ unrealized loss.\footnote{$\mathrm{DE} = \mathbb{E}[p_{\text{gain}}(\text{Sell}) - p_{\text{loss}}(\text{Sell})]$.}
@@ -13,4 +13,5 @@ Across all 11 values of $\alpha \in [-2.0, +2.0]$ for both Activation Steering a
     \item \textbf{25-Persona Homogeneity ($25 \times 20$ matrix):} Measures whether diverse investor personas collapse onto a single behavioral axis via the leading principal-component variance share (\textbf{PC1}).\footnote{Computed via SVD of the column-centered $25 \times 20$ persona choice matrix: $\mathrm{PC1} = s_1^2 / \sum_k s_k^2$.}
     \item \textbf{Fluency Guardrail (PPL):} Token-weighted perplexity on a fixed 6-passage financial reasoning corpus to detect linguistic breakdown at large $|\alpha|$.
 \end{itemize}
-All evaluation metrics were verified against the archived \texttt{Qwen4-35B-A3B} benchmark logs of \citet{wang2026manifold}, matching reported baseline figures to four decimal places.
+
+All evaluation metrics were verified against the archived Qwen4-35B-A3B benchmark logs of \citet{wang2026manifold}, matching reported baseline figures to four decimal places.

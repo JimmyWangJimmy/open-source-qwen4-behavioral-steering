@@ -1,11 +1,11 @@
 \section{Results}
 \label{sec:results}
 
-Table~\ref{tab:alpha_sweep} and Figure~\ref{fig:bidirectional} summarize the full bidirectional sweep across $\alpha \in [-2.0, +2.0]$ on \texttt{Qwen/Qwen4-35B-A3B}, and Figure~\ref{fig:pareto} isolates the resulting reverse-debiasing and fidelity--diversity Pareto frontiers.
+Table~\ref{tab:alpha_sweep} and Figure~\ref{fig:bidirectional} summarize the full bidirectional sweep across $\alpha \in [-2.0, +2.0]$ on Qwen4-35B-A3B, and Figure~\ref{fig:pareto} isolates the resulting reverse-debiasing and fidelity--diversity Pareto frontiers.
 
 \begin{table*}[t]
 \centering
-\caption{Bidirectional sweep ($\alpha \in [-2.0, +2.0]$) on \texttt{Qwen/Qwen4-35B-A3B} (native BF16, MoE router frozen). Activation Steering at $\alpha \in [-0.50, -0.25]$ cuts OOD Disposition Effect (DE) by up to 73\% with bounded FOSD and stable PPL, whereas LoRA Weight Negation ($\alpha \le -1.0$) collapses FOSD to chance ($\sim 0.52$). Positive LoRA ($\alpha=+1.0$) minimizes $W_1$ ($0.0816$) at the cost of severe 25-persona homogenization ($\mathrm{PC1}=0.8972$).}
+\caption{Bidirectional sweep ($\alpha \in [-2.0, +2.0]$) on Qwen4-35B-A3B (native BF16, MoE router frozen). Activation Steering at $\alpha \in [-0.50, -0.25]$ cuts OOD Disposition Effect (DE) by up to 73\% with bounded FOSD and stable PPL, whereas LoRA Weight Negation ($\alpha \le -1.0$) collapses FOSD to chance ($\sim 0.52$). Positive LoRA ($\alpha=+1.0$) minimizes $W_1$ ($0.0816$) at the cost of severe 25-persona homogenization ($\mathrm{PC1}=0.8972$).}
 \label{tab:alpha_sweep}
 \footnotesize
 \setlength{\tabcolsep}{3.2pt}
@@ -36,7 +36,7 @@ $+2.00$ & 0.3286 & $+0.0727$ & $+0.1342$ & 0.2971 & 0.3881 & 8.34 & 0.0968 & $+0
 \begin{figure*}[t]
     \centering
     \includegraphics[width=\textwidth]{figures/fig1_bidirectional_sweep.pdf}
-    \caption{Bidirectional sweep ($\alpha \in [-2.0, +2.0]$) comparing Residual-Stream Activation Steering (solid blue) and MoE-Safe Behavioral LoRA (dashed orange) on \texttt{Qwen/Qwen4-35B-A3B}. Shading marks the steering reverse-debiasing sweet spot ($\alpha \in [-0.50, -0.25]$).}
+    \caption{Bidirectional sweep ($\alpha \in [-2.0, +2.0]$) comparing Residual-Stream Activation Steering (solid blue) and MoE-Safe Behavioral LoRA (dashed orange) on Qwen4-35B-A3B. Shading marks the steering reverse-debiasing sweet spot ($\alpha \in [-0.50, -0.25]$).}
     \label{fig:bidirectional}
 \end{figure*}
 
@@ -66,6 +66,6 @@ When coupled to the Dynamic Somatic State Machine, the same model starts equally
 \begin{figure*}[t]
     \centering
     \includegraphics[width=0.95\textwidth]{figures/fig3_somatic_drawdown_60p.pdf}
-    \caption{20-path matched Monte Carlo evaluation of the 60-period compounding sandbox on \texttt{Qwen/Qwen4-35B-A3B}. (a) Median wealth with 25th--75th percentile IQR bands. (b) Mean $P(\text{Stay in Risky Equity}) \pm 95\%$ CI alongside mean real-time $\alpha_t$ (right axis). Dynamic somatic coupling lowers overall risky allocation from $84.2\%$ to $30.3\%$ and deep-drawdown ($DD \ge 15\%$) allocation from $0.637$ to $0.200$ ($p=0.0001$).}
+    \caption{20-path matched Monte Carlo evaluation of the 60-period compounding sandbox on Qwen4-35B-A3B. (a) Median wealth with 25th--75th percentile IQR bands. (b) Mean $P(\text{Stay in Risky Equity}) \pm 95\%$ CI alongside mean real-time $\alpha_t$ (right axis). Dynamic somatic coupling lowers overall risky allocation from $84.2\%$ to $30.3\%$ and deep-drawdown ($DD \ge 15\%$) allocation from $0.637$ to $0.200$ ($p=0.0001$).}
     \label{fig:somatic}
 \end{figure*}
