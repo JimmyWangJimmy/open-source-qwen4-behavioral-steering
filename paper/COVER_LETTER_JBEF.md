@@ -1,6 +1,6 @@
 Dear Editors of the *Journal of Behavioral and Experimental Finance*,
 
-Please find enclosed our manuscript entitled **"Weights Store Competence, Residual Streams Carry State: Bidirectional Control, Diversity Collapse, and Drawdown Sensitivity of Financial Biases in Sparse MoE Language Models"** for consideration as a Full-Length Article in the *Journal of Behavioral and Experimental Finance*.
+Please find enclosed our manuscript entitled **"Steering Financial Biases in LLMs: White-Box Evidence from Qwen4-35B-A3B"** for consideration as a Full-Length Article in the *Journal of Behavioral and Experimental Finance*.
 
 **Why this paper fits *JBEF*:**
 Large language models (LLMs) are rapidly becoming both retail wealth-advisory tools and synthetic agents in experimental finance. Yet two urgent behavioral-finance questions remain unresolved: (1) how to suppress inherited investor biases such as the disposition effect without impairing basic economic dominance (FOSD) or retraining models from scratch, and (2) why static behavioral fine-tuning (such as *Nature* 2025's *Centaur*) fails to capture cross-investor heterogeneity and path-dependent drawdown risk aversion.
